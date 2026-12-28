@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "dc-50-multi",
+  "title": "DC fast charger, CCS2, CHAdeMO and Type 2, 50 kW",
+  "current": "dc",
+  "max_station_power_kw": 50,
+  "protocol": "ocpp1.6",
+  "connectors": [
+    { "id": 1, "type": "ccs2", "max_power_kw": 50 },
+    { "id": 2, "type": "chademo", "max_power_kw": 50 },
+    { "id": 3, "type": "type2", "max_power_kw": 43 }
+  ]
+}

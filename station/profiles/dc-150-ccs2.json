@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "dc-150-ccs2",
+  "title": "DC fast charger, 2 × CCS2, 150 kW shared",
+  "current": "dc",
+  "max_station_power_kw": 150,
+  "protocol": "ocpp2.0.1",
+  "connectors": [
+    { "id": 1, "type": "ccs2", "max_power_kw": 150 },
+    { "id": 2, "type": "ccs2", "max_power_kw": 150 }
+  ]
+}

@@ -1,0 +1,18 @@
+# .claude
+
+Project settings of the coding assistant.
+
+| Path | What it holds |
+|---|---|
+| `settings.json` | Shared settings: the hook that formats C++ files, the permissions (no push, no `gh`, no tags, no hard reset, no `git commit --no-verify` or `-n` given first) and no Python byte code. Tracked in git |
+| `settings.local.json` | Personal settings of one developer. Not in git |
+| `agents/ocpp-expert.md` | OCPP expert: reads a log of OCPP messages or test data with OCPP frames and lists findings against OCPP 1.6J and the subset of the project, each with its log line, what is wrong and the rule; fixes nothing. Called when needed, for a change of the OCPP messages, the station program, its connection to the service or its start |
+| `agents/frontend-reviewer.md` | Frontend reviewer: reads the page in `frontend/` (or a copy of it, or the commits that change it) and lists findings, each with its file, line, what is wrong and why: fields without a label, controls that are not buttons or need a mouse or hovering, focus and contrast, the layout on a phone, files from another server, texts not taken by key through `i18n.js`, lengths counted with `text.length` or `maxlength` in place of characters, requests outside `service.js`, a token in the console or the address, `<meta charset="utf-8">` and UTF-8 without a byte order mark; fixes nothing. Called when needed, for a change of the page |
+| `hooks/format-cpp.sh` | PostToolUse hook: formats a written `.cpp` or `.h` file with clang-format and `.clang-format` |
+| `rules/general.md`, `rules/commits.md` | Rules loaded in every conversation: language, readability, secrets, commit format |
+| `rules/cpp.md`, `rules/docs.md`, `rules/shell.md` | Rules loaded when the assistant works with C++ and CMake files, Markdown, shell scripts |
+| `skills/build/SKILL.md` | Skill `build`: on «собери» ("build the project") configures, builds and tests with the preset `windows-vs2019-release`, keeps the result and the full log in `out/runs/<date>_build/`, and answers built or not, the first error with its file and line, and how many tests passed |
+| `skills/run/SKILL.md` | Skill `run`: on «запусти сервис» ("run the service") builds the program when needed, starts it with `tools/service-start.sh`, shows the body of `/health`, the status code of `/ui/` and the first lines of the log, stops it with `tools/service-stop.sh` and keeps the result in `out/runs/<date>_run/`; when the port is taken, names the program that holds it and touches it not |
+| `skills/spec/SKILL.md` | Skill `spec`: writes the specification of one feature in `specs/NNN-name/spec.md` |
+| `skills/station-down/SKILL.md` | Skill `station-down`: on «опусти station-01» ("stop station-01") checks `/health` of the running service, finds the station by its exact name in `GET /v1/stations` (asks when only names alike are there), stops it with `DELETE /v1/stations/{id}`, waits until it is gone from the list, shows the table of the stations and the station programs left, and keeps the requests and their status codes in `out/runs/<date>_station-down/`; «опусти все» ("stop all") only after the owner confirms; the token comes only from `EVC_ADMIN_TOKEN` and is never printed |
+| `skills/station-up/SKILL.md` | Skill `station-up`: on «подними станцию station-01» ("start the station station-01") checks `/health` of the running service, starts one station with `POST /v1/stations` with its name, profile and point (the centre of Kyiv when none is named), waits up to 30 s for `online`, shows the table of the stations and keeps the requests and their status codes in `out/runs/<date>_station-up/`; the token comes only from `EVC_ADMIN_TOKEN` and is never printed; it does not start the service |

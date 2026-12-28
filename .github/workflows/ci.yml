@@ -1,0 +1,60 @@
+# Builds EV Charging Lab and runs all its tests on Linux and on Windows,
+# through the CMake presets of the repository, on every push, on every
+# pull request and on request from the Actions tab.
+#
+# Linux uses the preset linux-release (GCC and Ninja), the deployment
+# target. Windows uses the preset windows-vs2022-release: the runners of
+# GitHub have only Visual Studio 2022, while local development uses
+# Visual Studio 2019, so this job is the check that the code builds on
+# both. Warnings are errors in both builds, as in local ones.
+#
+# The libraries the build needs are in third_party/, so nothing is
+# downloaded during the build; the tests of the container runtime use a
+# fake container command and need neither podman nor docker.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      # A failure on one system must not hide the result of the other.
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux
+            runner: ubuntu-24.04
+            preset: linux-release
+          - name: windows
+            runner: windows-2022
+            preset: windows-vs2022-release
+    defaults:
+      run:
+        # Git Bash on Windows, so that both jobs run the same commands.
+        shell: bash
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install Ninja
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Configure
+        run: cmake --preset "${{ matrix.preset }}"
+
+      - name: Build
+        run: cmake --build --preset "${{ matrix.preset }}"
+
+      - name: Test
+        run: ctest --preset "${{ matrix.preset }}"

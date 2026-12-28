@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "name": "stop_station",
+  "title": "Stop a station",
+  "description": "Stop a charging station by its id, such as st-7f3a, and take it out of the list. The result comes at once, with the state stopping; the station leaves list_stations once its program has ended, usually within a few seconds, and then get_station gives station_not_found. An id that no station has gives the error station_not_found, a station that is stopping already station_busy. The ids are in the result of list_stations.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^st-[0-9a-f]{4}$",
+        "description": "The id of the station: st- and 4 hexadecimal digits in lower case, such as st-7f3a"
+      }
+    },
+    "required": ["id"]
+  },
+  "route": {
+    "method": "DELETE",
+    "path": "/v1/stations/{id}"
+  },
+  "success_note": "The station is stopping. Call list_stations to see when it has left the list."
+}

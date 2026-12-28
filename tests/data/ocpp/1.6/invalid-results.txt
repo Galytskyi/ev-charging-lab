@@ -1,0 +1,18 @@
+# CALLRESULTs of the service that a station refuses. Each line is the
+# error code, a space, the action of the CALL that the CALLRESULT answers,
+# a space and the frame. A line that starts with "#" is a note. These
+# frames are wrong on purpose.
+#
+# A required field is missing.
+ProtocolError BootNotification [3,"1",{"status":"Accepted","currentTime":"2026-12-20T10:20:30Z"}]
+ProtocolError Heartbeat [3,"2",{}]
+# A value that the field does not allow.
+PropertyConstraintViolation BootNotification [3,"3",{"status":"accepted","currentTime":"2026-12-20T10:20:30Z","interval":10}]
+PropertyConstraintViolation BootNotification [3,"4",{"status":"Accepted","currentTime":"2026-12-20T10:20:30Z","interval":-1}]
+# Text where a number must be, and times that are not times in UTC.
+TypeConstraintViolation BootNotification [3,"5",{"status":"Accepted","currentTime":"2026-12-20T10:20:30Z","interval":"10"}]
+TypeConstraintViolation BootNotification [3,"6",{"status":"Accepted","currentTime":"2026-12-20 10:20:30Z","interval":10}]
+TypeConstraintViolation Heartbeat [3,"7",{"currentTime":"2026-12-20T10:20:30"}]
+TypeConstraintViolation Heartbeat [3,"8",{"currentTime":"2026-02-30T10:20:30Z"}]
+# The answer to StatusNotification is empty.
+FormationViolation StatusNotification [3,"9",{"status":"Accepted"}]

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "name": "get_station",
+  "title": "Get a station",
+  "description": "Get one charging station by its id, such as st-7f3a: its name, profile, location, state (starting, online, offline, failed or stopping), time of the last heartbeat and connectors with their states. An id that no station has gives the error station_not_found. The ids are in the result of list_stations. This tool only reads: it starts and stops no station.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^st-[0-9a-f]{4}$",
+        "description": "The id of the station: st- and 4 hexadecimal digits in lower case, such as st-7f3a"
+      }
+    },
+    "required": ["id"]
+  },
+  "route": {
+    "method": "GET",
+    "path": "/v1/stations/{id}"
+  }
+}

@@ -1,0 +1,32 @@
+# CALLs of a station that the service refuses. Each line is the error code
+# of the CALLERROR that answers it, a space and the frame. A line that
+# starts with "#" is a note. These frames are wrong on purpose.
+#
+# Not JSON.
+FormationViolation [2,"1","BootNotification",{"chargePointVendor":"Київ"
+# A field that the message does not have.
+FormationViolation [2,"2","BootNotification",{"chargePointVendor":"Київ","chargePointModel":"AC-22","colour":"red"}]
+FormationViolation [2,"3","Heartbeat",{"note":"Crème"}]
+# Not a frame: not a list, too few elements, a message id that is a number,
+# a payload that is not an object.
+ProtocolError {"chargePointVendor":"Київ"}
+ProtocolError [2,"4","BootNotification"]
+ProtocolError [2,4,"Heartbeat",{}]
+ProtocolError [2,"5","Heartbeat",[]]
+# A required field is missing.
+ProtocolError [2,"6","BootNotification",{"chargePointModel":"AC-22"}]
+ProtocolError [2,"7","StatusNotification",{"connectorId":1,"status":"Available"}]
+# A vendor of 21 characters, text where a number must be, a number where
+# text must be, a time without a zone.
+TypeConstraintViolation [2,"8","BootNotification",{"chargePointVendor":"Київ Подъезд Crème 🔌!","chargePointModel":"AC-22"}]
+TypeConstraintViolation [2,"9","BootNotification",{"chargePointVendor":"Київ","chargePointModel":22}]
+TypeConstraintViolation [2,"10","StatusNotification",{"connectorId":"1","errorCode":"NoError","status":"Available"}]
+TypeConstraintViolation [2,"11","StatusNotification",{"connectorId":1.5,"errorCode":"NoError","status":"Available"}]
+TypeConstraintViolation [2,"12","StatusNotification",{"connectorId":1,"errorCode":"NoError","status":"Available","timestamp":"2026-12-20T12:20:30"}]
+# A value that the field does not allow: names are case-sensitive.
+PropertyConstraintViolation [2,"13","StatusNotification",{"connectorId":-1,"errorCode":"NoError","status":"Available"}]
+PropertyConstraintViolation [2,"14","StatusNotification",{"connectorId":1,"errorCode":"NoError","status":"available"}]
+PropertyConstraintViolation [2,"15","StatusNotification",{"connectorId":1,"errorCode":"Broken","status":"Faulted"}]
+# An action that the service does not know.
+NotImplemented [2,"16","DataTransfer",{"vendorId":"Київ"}]
+NotImplemented [2,"17","heartbeat",{}]

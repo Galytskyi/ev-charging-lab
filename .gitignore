@@ -1,0 +1,13 @@
+out/
+/build/
+.vs/
+.vscode/
+*.user
+.env
+*.pem
+*.key
+.claude/settings.local.json
+
+# Python caches
+__pycache__/
+.pytest_cache/

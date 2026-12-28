@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "ac-7-type2",
+  "title": "AC wallbox, 1 × Type 2, 7.4 kW",
+  "current": "ac",
+  "max_station_power_kw": 7.4,
+  "protocol": "ocpp1.6",
+  "connectors": [
+    { "id": 1, "type": "type2", "max_power_kw": 7.4 }
+  ]
+}

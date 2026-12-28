@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "name": "list_stations",
+  "title": "List stations",
+  "description": "List the charging stations the service runs now, each with its id, name, profile, location, state (starting, online, offline, failed or stopping), time of the last heartbeat and connectors with their states. An empty list means that no station runs. This tool only reads: it starts and stops no station.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {}
+  },
+  "route": {
+    "method": "GET",
+    "path": "/v1/stations"
+  }
+}

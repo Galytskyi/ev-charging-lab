@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "ac-22-type2",
+  "title": "AC charger, 2 × Type 2, 22 kW",
+  "current": "ac",
+  "max_station_power_kw": 44,
+  "protocol": "ocpp1.6",
+  "connectors": [
+    { "id": 1, "type": "type2", "max_power_kw": 22 },
+    { "id": 2, "type": "type2", "max_power_kw": 22 }
+  ]
+}

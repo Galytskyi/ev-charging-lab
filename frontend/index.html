@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!--
+  The one page of the service, served at /ui/.
+
+  Above everything is the band that says the service does not answer,
+  hidden while it does; app.js shows it and puts its text in. The top bar
+  names the service and shows its version from GET /health, holds the
+  switch of the role, the switch of the language, which app.js fills with
+  the languages users may pick, the field of the administrator token and
+  the developer menu. The switch picks only the screen the page shows. Below
+  it is the place of the screen of the role; under that, hidden until the
+  developer menu opens it, the developer console.
+
+  Every text carries the key of its translation in data-i18n (data-i18n-
+  placeholder and data-i18n-title for those attributes); the English text
+  written here is what the page shows before the texts are loaded.
+
+  app.js starts the page. The scripts are ES modules: they load only when
+  the page comes from the service, not from a file on the disk. Before
+  them comes Leaflet, the map library, from its copy in vendor/leaflet/:
+  a plain script that only map.js uses. Its style sheet comes before the
+  one of the page, so the page can change how the map looks.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EV Charging Lab</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div id="connection-banner" class="connection-banner" role="alert" hidden></div>
+
+  <header class="top-bar">
+    <span class="top-bar__name" data-i18n="app.name">EV Charging Lab</span>
+    <span class="top-bar__version" id="version" data-i18n-title="topBar.versionTitle"
+          title="The version of the service, from GET /health"></span>
+
+    <label class="top-bar__role">
+      <span data-i18n="topBar.role">View</span>
+      <select id="role" data-i18n-title="topBar.roleTitle"
+              title="The screen of a role. It opens nothing: the service checks every request with the token.">
+        <option value="admin" data-i18n="role.admin">Administrator</option>
+        <option value="operator" data-i18n="role.operator">Operator</option>
+        <option value="driver" data-i18n="role.driver">Driver</option>
+      </select>
+    </label>
+
+    <label class="top-bar__language">
+      <span data-i18n="topBar.language">Language</span>
+      <select id="language" data-i18n-title="topBar.languageTitle"
+              title="The language of the page. The administrator decides which languages may be picked."></select>
+    </label>
+
+    <label class="top-bar__token">
+      <span data-i18n="topBar.token">Token</span>
+      <input id="token" type="password" autocomplete="off" spellcheck="false"
+             data-i18n-placeholder="topBar.tokenPlaceholder" placeholder="administrator token">
+    </label>
+
+    <div class="top-bar__developer">
+      <button id="developer-button" type="button" aria-haspopup="true" aria-expanded="false"
+              data-i18n="developer.menu">Developer</button>
+      <div id="developer-menu" class="menu" hidden>
+        <button id="console-toggle" type="button" data-i18n="developer.console">Developer console</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="screen" class="screen"></main>
+
+  <section id="console" class="console" hidden></section>
+</body>
+</html>

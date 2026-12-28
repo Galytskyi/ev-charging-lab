@@ -1,0 +1,4 @@
+# Copies of third-party libraries are kept exactly as released:
+# clang-format leaves every file in this folder as it is.
+DisableFormat: true
+SortIncludes: false

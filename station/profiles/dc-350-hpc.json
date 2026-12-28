@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "dc-350-hpc",
+  "title": "DC high-power charger, 2 × CCS2, 350 kW",
+  "current": "dc",
+  "max_station_power_kw": 700,
+  "protocol": "ocpp2.0.1",
+  "connectors": [
+    { "id": 1, "type": "ccs2", "max_power_kw": 350 },
+    { "id": 2, "type": "ccs2", "max_power_kw": 350 }
+  ]
+}

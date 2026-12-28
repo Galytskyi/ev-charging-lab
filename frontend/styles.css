@@ -1,0 +1,848 @@
+/*
+ * The style sheet of the page.
+ *
+ * The colours, fonts and sizes are the variables of :root below; the rest
+ * of the sheet uses only them, so a theme is a change of the variables.
+ * The layout: the top bar, the screen under it that takes the free height,
+ * and the developer console at the bottom of the window when it is open.
+ */
+
+/* ========================================================================== */
+/* Theme                                                                      */
+/* ========================================================================== */
+
+:root
+{
+  --color-background: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-text: #1d2330;
+  --color-muted: #5b6475;
+  --color-border: #d4d8e0;
+  /* The border of a field, which shows where it is: 3.7:1 on
+     --color-surface and 3.4:1 on --color-background, at least 3:1. */
+  --color-field-border: #7d8696;
+  --color-accent: #1f6feb;
+  --color-bar: #1d2330;
+  --color-bar-text: #f6f7f9;
+  /* An error on the dark top bar: 6.2:1 on --color-bar, where
+     --color-error would be 2.8:1. */
+  --color-bar-error: #ff7b72;
+  --color-ok: #1a7f37;
+  --color-error: #c62828;
+  --color-console: #11151c;
+  --color-console-text: #d8dee9;
+  --color-console-muted: #8b93a3;
+  --color-console-ok: #5fd38a;
+  --color-console-error: #ff7b72;
+  --font-text: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-code: ui-monospace, Consolas, "DejaVu Sans Mono", monospace;
+  --space-small: 4px;
+  --space: 8px;
+  --space-large: 16px;
+  --radius: 4px;
+  --console-height: 35vh;
+}
+
+/* ========================================================================== */
+/* Page                                                                       */
+/* ========================================================================== */
+
+*
+{
+  box-sizing: border-box;
+}
+
+html,
+body
+{
+  height: 100%;
+  margin: 0;
+}
+
+body
+{
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-text);
+  font-size: 14px;
+}
+
+button
+{
+  font: inherit;
+  padding: var(--space-small) var(--space);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+button:disabled
+{
+  cursor: default;
+  opacity: 0.6;
+}
+
+input,
+select
+{
+  font: inherit;
+  padding: var(--space-small) var(--space);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius);
+}
+
+[hidden]
+{
+  display: none !important;
+}
+
+.muted
+{
+  color: var(--color-muted);
+}
+
+.ok
+{
+  color: var(--color-ok);
+}
+
+.error
+{
+  color: var(--color-error);
+}
+
+/* ========================================================================== */
+/* Band "no connection"                                                       */
+/* ========================================================================== */
+
+.connection-banner
+{
+  padding: var(--space) var(--space-large);
+  background: var(--color-error);
+  color: var(--color-bar-text);
+  font-weight: bold;
+}
+
+/* ========================================================================== */
+/* Top bar                                                                    */
+/* ========================================================================== */
+
+.top-bar
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space) var(--space-large);
+  padding: var(--space) var(--space-large);
+  background: var(--color-bar);
+  color: var(--color-bar-text);
+}
+
+.top-bar__name
+{
+  font-weight: bold;
+  font-size: 16px;
+}
+
+/* "version unknown", the only sign on the bar that GET /health did not
+   answer, in a red that can be read on the dark bar. */
+.top-bar__version.error
+{
+  color: var(--color-bar-error);
+}
+
+.top-bar__role,
+.top-bar__language
+{
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+}
+
+.top-bar__token
+{
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  margin-left: auto;
+}
+
+.top-bar__developer
+{
+  position: relative;
+}
+
+.menu
+{
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-small));
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: var(--space-small);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.menu button
+{
+  border: none;
+  text-align: left;
+}
+
+/* ========================================================================== */
+/* Screen                                                                     */
+/* ========================================================================== */
+
+.screen
+{
+  flex: 1;
+  overflow: auto;
+  padding: var(--space-large);
+}
+
+/* ========================================================================== */
+/* Stations                                                                   */
+/* ========================================================================== */
+
+.stations__bar
+{
+  display: flex;
+  align-items: center;
+  gap: var(--space-large);
+}
+
+.stations__notice
+{
+  min-height: 1.4em;
+  margin: var(--space) 0;
+}
+
+.stations
+{
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.stations th,
+.stations td
+{
+  padding: var(--space-small) var(--space);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.stations th
+{
+  color: var(--color-muted);
+  font-weight: normal;
+}
+
+/* A wide table scrolls on its own in a narrow window, such as a phone,
+   and the page keeps its width. */
+.table-scroll
+{
+  overflow-x: auto;
+}
+
+/* ========================================================================== */
+/* Operator screen                                                            */
+/* ========================================================================== */
+
+.operator__tools
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space) var(--space-large);
+  margin-top: var(--space);
+}
+
+.operator__filter
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space) var(--space-large);
+  margin: 0;
+  padding: var(--space-small) var(--space);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.operator__filter label
+{
+  display: flex;
+  align-items: center;
+  gap: var(--space-small);
+}
+
+/* The list and the card side by side on a wide window; on a narrow one,
+   such as a phone, the card comes under the list. */
+.operator
+{
+  display: grid;
+  gap: var(--space-large);
+}
+
+@media (min-width: 900px)
+{
+  .operator
+  {
+    grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+    align-items: start;
+  }
+}
+
+/* The name of a station opens its card: it reads as a link, but is a
+   button, and the name of the open card is in bold. */
+.operator__open
+{
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  text-align: left;
+  text-decoration: underline;
+}
+
+.operator__open[aria-expanded="true"]
+{
+  font-weight: bold;
+}
+
+.operator__card
+{
+  padding: var(--space) var(--space-large) var(--space-large);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.operator__card-bar
+{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+}
+
+.operator__card h2
+{
+  overflow-wrap: anywhere;
+}
+
+.operator__card h3
+{
+  margin: var(--space-large) 0 var(--space-small);
+  font-size: 14px;
+}
+
+.operator__details
+{
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-small) var(--space-large);
+  margin: 0;
+}
+
+.operator__details dt
+{
+  color: var(--color-muted);
+}
+
+.operator__details dd
+{
+  margin: 0;
+}
+
+.operator__connectors
+{
+  margin: 0;
+  padding-left: var(--space-large);
+}
+
+/* ========================================================================== */
+/* Section "Languages" of the administrator screen                            */
+/* ========================================================================== */
+
+.languages
+{
+  margin-top: var(--space-large);
+}
+
+/* As narrow as its texts, which wrap in a narrow window. */
+.languages__table
+{
+  width: auto;
+}
+
+.languages__table td:not(:first-child)
+{
+  text-align: center;
+}
+
+.languages > button
+{
+  margin-top: var(--space);
+}
+
+/* ========================================================================== */
+/* Form "Start a station"                                                     */
+/* ========================================================================== */
+
+.start
+{
+  margin-bottom: var(--space-large);
+  padding: var(--space) var(--space-large) var(--space-large);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.start__fields
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space) var(--space-large);
+  margin-bottom: var(--space);
+}
+
+.start__field
+{
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+  min-width: 200px;
+}
+
+.start__field span
+{
+  font-size: 12px;
+}
+
+.start__field span:first-child
+{
+  font-size: 14px;
+}
+
+/* The map of the form: a click on it picks the point of the station. */
+.start__map
+{
+  height: 360px;
+  margin-bottom: var(--space);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* In place of the map when the map library did not load. */
+.start__map--unavailable
+{
+  height: auto;
+  padding: var(--space);
+}
+
+.start__map-hint
+{
+  margin: var(--space) 0 var(--space-small);
+  font-size: 12px;
+}
+
+/* A station on the map: a circle in the colour of its state, which wins
+   over the colours Leaflet writes into the circle itself. */
+.map__place
+{
+  stroke: var(--color-surface);
+  stroke-width: 2px;
+  fill-opacity: 0.9;
+}
+
+.map__place--ok
+{
+  fill: var(--color-ok);
+}
+
+.map__place--error
+{
+  fill: var(--color-error);
+}
+
+.map__place--muted
+{
+  fill: var(--color-muted);
+}
+
+.map__title
+{
+  font-weight: bold;
+}
+
+/* ========================================================================== */
+/* Driver map                                                                 */
+/* ========================================================================== */
+
+/* The mark of a station by its kind. The shape and the symbol inside tell
+   the kind without the colour: a green circle with the number of the free
+   connectors, a red square with 0, a grey dashed diamond with a cross.
+   On the map the shape fills the box that Leaflet places and sizes; a
+   sample in the legend and in the list gets its size here. */
+.map__station
+{
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-surface);
+  color: var(--color-surface);
+  font-weight: bold;
+  font-size: 15px;
+  box-shadow: 0 0 0 1px var(--color-text);
+}
+
+.map__station--free
+{
+  background: var(--color-ok);
+  border-radius: 50%;
+}
+
+.map__station--busy
+{
+  background: var(--color-error);
+  border-radius: 2px;
+}
+
+.map__station--offline
+{
+  background: var(--color-muted);
+  border-style: dashed;
+  transform: rotate(45deg) scale(0.8);
+}
+
+/* The symbol inside the diamond stands upright. */
+.map__station--offline .map__station-symbol
+{
+  transform: rotate(-45deg);
+}
+
+/* The mark of the station whose card is open. */
+.map__station--selected
+{
+  box-shadow: 0 0 0 3px var(--color-accent);
+}
+
+.map__station-icon:focus-visible
+{
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* The card stands in the corner of the map on a wide window; the map
+   keeps its own layers inside it, under the card. */
+.driver
+{
+  position: relative;
+}
+
+.driver__map
+{
+  position: relative;
+  z-index: 0;
+  height: 65vh;
+  min-height: 300px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.driver__map--unavailable
+{
+  height: auto;
+  min-height: 0;
+  padding: var(--space);
+}
+
+.driver__legend,
+.driver__list
+{
+  margin: var(--space) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.driver__legend
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space) var(--space-large);
+}
+
+.driver__legend li
+{
+  display: flex;
+  align-items: center;
+  gap: var(--space-small);
+}
+
+.driver__sample
+{
+  display: inline-flex;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.driver__list li + li
+{
+  margin-top: var(--space-small);
+}
+
+/* A station of the list: a whole line to press, large enough for a
+   finger. */
+.driver__station
+{
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space);
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+}
+
+.driver__station strong
+{
+  overflow-wrap: anywhere;
+}
+
+.driver__station[aria-expanded="true"]
+{
+  border-color: var(--color-accent);
+}
+
+.driver__card
+{
+  z-index: 1;
+  padding: var(--space) var(--space-large) var(--space-large);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow-y: auto;
+}
+
+.driver__card h2
+{
+  overflow-wrap: anywhere;
+}
+
+.driver__card h3
+{
+  margin: var(--space-large) 0 var(--space-small);
+  font-size: 14px;
+}
+
+.driver__card dd
+{
+  overflow-wrap: anywhere;
+}
+
+.driver__close
+{
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.driver__connectors
+{
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A connector on a line: its number, type and power, then its state. */
+.driver__connectors li
+{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-small) var(--space-large);
+  padding: var(--space-small) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.driver__state--free
+{
+  color: var(--color-ok);
+}
+
+.driver__state--busy
+{
+  color: var(--color-error);
+}
+
+.driver__state--offline
+{
+  color: var(--color-muted);
+}
+
+/* A wide window: the card over the top right corner of the map. */
+@media (min-width: 900px)
+{
+  .driver__card
+  {
+    position: absolute;
+    top: var(--space);
+    right: var(--space);
+    width: 360px;
+    max-height: calc(65vh - 2 * var(--space));
+  }
+}
+
+/* A narrow window, such as a phone: one column, and the open card stays
+   at the bottom of the window over the map and the list. The buttons of
+   the zoom of the map are as large as a finger. */
+@media (max-width: 899px)
+{
+  .driver__card
+  {
+    position: sticky;
+    bottom: 0;
+    max-height: 55vh;
+    margin-top: var(--space);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  .driver__map .leaflet-bar a
+  {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    font-size: 22px;
+  }
+}
+
+/* The token field after a reply 401: the administrator types the token here. */
+.top-bar input.needs-attention
+{
+  outline: 2px solid var(--color-error);
+}
+
+/* ========================================================================== */
+/* Developer console                                                          */
+/* ========================================================================== */
+
+.console
+{
+  display: flex;
+  flex-direction: column;
+  height: var(--console-height);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-console);
+  color: var(--color-console-text);
+  font-family: var(--font-code);
+  font-size: 12px;
+}
+
+.console button
+{
+  background: transparent;
+  color: var(--color-console-text);
+  border-color: var(--color-muted);
+}
+
+.console .muted
+{
+  color: var(--color-console-muted);
+}
+
+.console .ok
+{
+  color: var(--color-console-ok);
+}
+
+.console .error
+{
+  color: var(--color-console-error);
+}
+
+.console__bar
+{
+  display: flex;
+  gap: var(--space);
+  padding: var(--space-small) var(--space);
+  border-bottom: 1px solid var(--color-muted);
+}
+
+.console__tabs
+{
+  display: flex;
+  gap: var(--space-small);
+  margin-right: auto;
+}
+
+.console__tabs button[aria-selected="true"]
+{
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.console__body
+{
+  flex: 1;
+  overflow: auto;
+  padding: var(--space-small) var(--space);
+}
+
+.traffic__summary
+{
+  display: flex;
+  gap: var(--space);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.traffic__method
+{
+  min-width: 4em;
+  font-weight: bold;
+}
+
+.traffic__preview
+{
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.traffic__block
+{
+  margin: var(--space-small) 0 var(--space-small) var(--space-large);
+}
+
+.traffic__block pre
+{
+  margin: var(--space-small) 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.servers
+{
+  border-collapse: collapse;
+}
+
+.servers th,
+.servers td
+{
+  padding: var(--space-small) var(--space);
+  text-align: left;
+}

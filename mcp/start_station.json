@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "name": "start_station",
+  "title": "Start a station",
+  "description": "Start a new charging station with a unique name, a profile and a location on the map. The service checks the arguments as it checks a station started from its page: a taken name gives the error station_name_taken, an unknown profile profile_not_found, a profile whose protocol is not ocpp1.6 invalid_request, too many stations station_limit_reached, a station program that cannot be started station_runtime_unavailable, and a field that breaks its rule invalid_request with a message that names the field. The result comes at once, with the id of the new station and the state starting: the tool does not wait for the station. get_station or list_stations show when it is online, usually within a few seconds.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,32}$",
+        "description": "A name that no other station has: 1 to 32 Latin letters, digits and dashes, such as Kyiv-01"
+      },
+      "profile": {
+        "type": "string",
+        "description": "The id of a profile from list_station_profiles whose protocol is ocpp1.6, such as dc-50-multi; ac-22-type2 when it is not given"
+      },
+      "location": {
+        "type": "object",
+        "description": "The place of the station on the map",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "The latitude in degrees, from -90 to 90"
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "The longitude in degrees, from -180 to 180"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The address in any language, at most 200 characters, without line breaks"
+          }
+        },
+        "required": ["latitude", "longitude"]
+      }
+    },
+    "required": ["name", "location"]
+  },
+  "route": {
+    "method": "POST",
+    "path": "/v1/stations"
+  },
+  "success_note": "The station is starting. Call get_station with its id to see when it is online."
+}

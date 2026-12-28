@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "name": "get_station",
+  "title": "Get a station",
+  "description": "A broken description for a test: the part {id} of the path has no pattern.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string" }
+    },
+    "required": ["id"]
+  },
+  "route": {
+    "method": "GET",
+    "path": "/v1/stations/{id}"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "name": "list_station_profiles",
+  "title": "List station profiles",
+  "description": "List the station profiles: the types of charging stations the service can start, each with its id, title, current (ac or dc), power of the station in kW, protocol and connectors. The id of a profile is what start_station takes as its profile. This tool only reads: it starts and stops no station.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {}
+  },
+  "route": {
+    "method": "GET",
+    "path": "/v1/station-profiles"
+  }
+}

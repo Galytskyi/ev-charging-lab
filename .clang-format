@@ -1,0 +1,54 @@
+# Formatting of the C++ code, as docs/CODING_STYLE.md describes it.
+# Works with clang-format 12 and newer (Visual Studio 2019 ships 12).
+---
+Language: Cpp
+Standard: c++17
+
+# Indent with 4 spaces, no tabs; the body of a namespace is indented too.
+IndentWidth: 4
+UseTab: Never
+NamespaceIndentation: All
+AccessModifierOffset: -4
+IndentCaseLabels: true
+
+# Every brace on a line of its own (Allman style).
+BreakBeforeBraces: Allman
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortLambdasOnASingleLine: Empty
+
+# Spaces inside parentheses: start_station( id ), if ( ready ).
+SpacesInParentheses: true
+SpaceInEmptyParentheses: false
+SpaceBeforeParens: ControlStatements
+
+# Lines up to 120 characters; a long parameter list goes one per line.
+ColumnLimit: 120
+AlignAfterOpenBracket: AlwaysBreak
+BinPackParameters: false
+BinPackArguments: false
+AllowAllParametersOfDeclarationOnNextLine: false
+
+# References and pointers stick to the type: const Station& station.
+PointerAlignment: Left
+DerivePointerAlignment: false
+
+# Two spaces before an end-of-line comment, the closing comment of a namespace.
+SpacesBeforeTrailingComments: 2
+FixNamespaceComments: true
+
+# Comments are written by hand and kept as they are.
+ReflowComments: false
+
+# Order of #include: the own header, project headers, then the standard library.
+SortIncludes: true
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^"'
+    Priority: 1
+  - Regex: '^<'
+    Priority: 2
+IncludeIsMainRegex: '$'

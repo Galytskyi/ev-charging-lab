@@ -1,0 +1,28 @@
+# Words and phrases that must not appear in the files of the repository.
+#
+# tools/check.sh reads this list. One extended regular expression (POSIX ERE)
+# per line, matched without regard to case against every text file. Empty
+# lines and lines that start with "#" are ignored. This file is the only
+# file that is not checked against its own list.
+#
+# The patterns name the thing itself (a copyright line, an author signature,
+# a line left by a coding tool), so a document that only talks about the
+# rule ("no copyright lines") passes.
+
+# Copyright lines.
+copyright[[:space:]]*(\(c\)|©|[0-9])
+©
+^[[:space:]/*#;-]*\(c\)[[:space:]]+[0-9]
+
+# Author signatures.
+^[[:space:]/*#;>-]*@author
+^[[:space:]/*#;>-]*author[[:space:]]*:
+^[[:space:]/*#;>-]*signed-off-by[[:space:]]*:
+^[[:space:]/*#;>-]*co-authored-by[[:space:]]*:
+
+# Mentions of the tools that wrote the code.
+generated[[:space:]]+(with|by)[[:space:]]+(claude|chatgpt|copilot|gemini|cursor|an?[[:space:]]+ai)
+(written|created|authored|made)[[:space:]]+(with|by)[[:space:]]+(claude|chatgpt|copilot|gemini|cursor)
+noreply@anthropic\.com
+chatgpt
+github[[:space:]]+copilot

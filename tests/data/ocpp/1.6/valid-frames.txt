@@ -1,0 +1,24 @@
+# Valid OCPP 1.6J frames of one connection of a station, in their order:
+# each CALL of the station and the CALLRESULT of the service that answers
+# it. A line that starts with "#" is a note; every other line is a frame.
+#
+# BootNotification with the required fields only; the service answers
+# Pending, with a time that has a fraction of a second.
+[2,"1","BootNotification",{"chargePointVendor":"Київ Crème","chargePointModel":"AC-22"}]
+[3,"1",{"status":"Pending","currentTime":"2026-12-20T10:20:30.125Z","interval":30}]
+# BootNotification again, with every optional field and a vendor of 20
+# characters (35 bytes); the service accepts it, with a time in +00:00.
+[2,"6c1e7b0e-3f2a-4d4b-9a51-2f8e3c7d9b10","BootNotification",{"chargePointVendor":"Київ Подъезд Crème 🔌","chargePointModel":"DC-150-CCS2","chargePointSerialNumber":"SN-0001","chargeBoxSerialNumber":"CB-0001","firmwareVersion":"1.2.0","iccid":"8938001234567890123","imsi":"255011234567890","meterType":"Лічильник AC","meterSerialNumber":"M-0001"}]
+[3,"6c1e7b0e-3f2a-4d4b-9a51-2f8e3c7d9b10",{"status":"Accepted","currentTime":"2026-12-20T10:21:00+00:00","interval":10}]
+# StatusNotification of the whole station, connectorId 0.
+[2,"3","StatusNotification",{"connectorId":0,"errorCode":"NoError","status":"Available"}]
+[3,"3",{}]
+# StatusNotification of connector 1 with every optional field.
+[2,"4","StatusNotification",{"connectorId":1,"errorCode":"NoError","status":"Available","info":"Подъезд 2","timestamp":"2026-12-20T10:21:01Z","vendorId":"Crème","vendorErrorCode":"0"}]
+[3,"4",{}]
+# Connector 2 is faulted, at a time in a zone two hours after UTC.
+[2,"5","StatusNotification",{"connectorId":2,"errorCode":"GroundFailure","status":"Faulted","timestamp":"2026-12-20T12:21:02.5+02:00"}]
+[3,"5",{}]
+# A heartbeat and its answer.
+[2,"19223201","Heartbeat",{}]
+[3,"19223201",{"currentTime":"2026-12-20T10:21:10Z"}]

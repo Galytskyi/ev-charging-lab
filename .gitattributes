@@ -1,0 +1,24 @@
+# All text files are stored and checked out with LF: the project runs on Linux
+# and the same files are edited on Windows.
+* text=auto eol=lf
+
+# Windows scripts need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files.
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary
+
+# Copies of the libraries of the page, kept byte for byte as they came,
+# CRLF line ends included: git does not change their line ends.
+frontend/vendor/** -text
+
+# Branches that are merged each add their lines under "Unreleased":
+# a merge keeps the lines of both sides instead of stopping on a conflict.
+# Only for this file: in other documents both sides would be kept silently,
+# the old text next to the new.
+/CHANGELOG.md merge=union
