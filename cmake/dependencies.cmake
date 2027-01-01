@@ -54,6 +54,11 @@ foreach(gtest_target IN ITEMS gtest gtest_main)
         PROPERTIES INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${gtest_include_dirs}")
 endforeach()
 
+# The folder of the Visual Studio solution for the third-party projects.
+# The other libraries are header-only wrapper targets, which Visual Studio
+# shows as no project.
+set_target_properties(gtest gtest_main PROPERTIES FOLDER "Third party")
+
 add_library(evc_third_party_gtest INTERFACE)
 target_link_libraries(evc_third_party_gtest INTERFACE gtest_main)
 add_library(third_party::gtest ALIAS evc_third_party_gtest)

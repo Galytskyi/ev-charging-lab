@@ -16,6 +16,13 @@ cmake_minimum_required(VERSION 3.20)
 
 project(ev_charging_lab VERSION 0.5.0 LANGUAGES CXX)
 
+# Visual Studio shows the projects of the solution in folders, not in one
+# flat list: each CMakeLists.txt puts its targets into a folder with the
+# target property FOLDER (Service, Service/Modules, Station, Tests, Third
+# party). CMake puts its own targets ALL_BUILD, RUN_TESTS and ZERO_CHECK
+# into the folder CMakePredefinedTargets. Other generators ignore folders.
+set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)

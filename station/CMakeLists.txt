@@ -37,3 +37,6 @@ target_compile_definitions(station_core
 # the exit code.
 add_executable(ev-station-sim src/main.cpp)
 target_link_libraries(ev-station-sim PRIVATE station_core ev_charging_warnings)
+
+# The folder of the Visual Studio solution.
+set_target_properties(station_core ev-station-sim PROPERTIES FOLDER "Station")

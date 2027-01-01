@@ -299,3 +299,8 @@ add_test(NAME station.Program.RefusesAMissingStationId
         "-DEXPECTED_OUTPUT=ERROR EVC_STATION_ID( is not set|: the value is empty); the station needs the id the service gave it"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/run_program.cmake")
 set_tests_properties(station.Program.RefusesAMissingStationId PROPERTIES ENVIRONMENT "EVC_STATION_ID=")
+
+# The folder of the Visual Studio solution: the test programs and the fake
+# container command they use.
+set_target_properties(ev_charging_tests ocpp_tests station_tests container_tests fake-container-command
+    PROPERTIES FOLDER "Tests")

@@ -67,3 +67,10 @@ add_custom_target(ev-charging-mcp-tools ALL
     COMMENT "Copying the MCP tool descriptions to the folder mcp next to the program"
     VERBATIM)
 add_dependencies(ev-charging-service ev-charging-mcp-tools)
+
+# The folders of the Visual Studio solution: the program and the copies of
+# its files in Service, the modules in Service/Modules.
+set_target_properties(ev-charging-service ev-charging-ui ev-charging-profiles ev-charging-mcp-tools
+    PROPERTIES FOLDER "Service")
+set_target_properties(application composition domain http infrastructure ocpp text
+    PROPERTIES FOLDER "Service/Modules")
