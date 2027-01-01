@@ -43,23 +43,28 @@ namespace ev_charging::http
 {
     // One request as the router sees it.
     //
+    // Every field has an initializer, so a request may be written with its
+    // first fields only, such as Request{ "GET", "/health", "" }: the rest
+    // stay empty, and GCC does not warn about them
+    // (-Wmissing-field-initializers).
+    //
     struct Request
     {
-        std::string method;         // "GET", "POST" ..., in capital letters as the client sent it
-        std::string path;           // The path without the query, percent-decoded: UTF-8 bytes as the client sent them
-        std::string authorization;  // The value of the header Authorization; empty when there is none
-        std::string body;           // The body as the client sent it; empty when there is none
+        std::string method{};  // "GET", "POST" ..., in capital letters as the client sent it
+        std::string path{};    // The path without the query, percent-decoded: UTF-8 bytes as the client sent them
+        std::string authorization{};  // The value of the header Authorization; empty when there is none
+        std::string body{};           // The body as the client sent it; empty when there is none
 
         // The value of the header Origin, which a browser adds to the
         // requests of a web page; empty when there is none.
         //
-        std::string origin;
+        std::string origin{};
 
         // The value of the header MCP-Protocol-Version, the version of
         // MCP a client of the MCP endpoint speaks; empty when there is
         // none.
         //
-        std::string mcp_protocol_version;
+        std::string mcp_protocol_version{};
     };
 
     class Router;

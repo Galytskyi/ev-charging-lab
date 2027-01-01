@@ -84,7 +84,7 @@ namespace ev_charging::domain
         int connector_id = whole_station_connector_id;  // 1, 2, 3 ... a connector; 0 the whole station
         ConnectorState state = ConnectorState::available;
         ConnectorError error = ConnectorError::none;
-        std::optional<std::string> info;  // A note of the station, UTF-8, when it gives one
+        std::optional<std::string> info{};  // A note of the station, UTF-8, when it gives one
     };
 
     // Any event of a station.

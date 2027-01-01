@@ -36,18 +36,21 @@ namespace ev_charging::ocpp::v16
 
     // The first message of a station on a new connection: who made it.
     // The limits are the string types of OCPP 1.6 (CiString20Type ...).
+    // Every field has an initializer, so a request may be written with its
+    // first fields only: the rest stay empty, and GCC does not warn about
+    // them (-Wmissing-field-initializers).
     //
     struct BootNotificationRequest
     {
-        std::string charge_point_vendor;                        // chargePointVendor, up to 20 characters
-        std::string charge_point_model;                         // chargePointModel, up to 20 characters
-        std::optional<std::string> charge_point_serial_number;  // chargePointSerialNumber, up to 25
-        std::optional<std::string> charge_box_serial_number;    // chargeBoxSerialNumber, up to 25
-        std::optional<std::string> firmware_version;            // firmwareVersion, up to 50
-        std::optional<std::string> iccid;                       // iccid of the modem, up to 20
-        std::optional<std::string> imsi;                        // imsi of the modem, up to 20
-        std::optional<std::string> meter_type;                  // meterType, up to 25
-        std::optional<std::string> meter_serial_number;         // meterSerialNumber, up to 25
+        std::string charge_point_vendor{};                        // chargePointVendor, up to 20 characters
+        std::string charge_point_model{};                         // chargePointModel, up to 20 characters
+        std::optional<std::string> charge_point_serial_number{};  // chargePointSerialNumber, up to 25
+        std::optional<std::string> charge_box_serial_number{};    // chargeBoxSerialNumber, up to 25
+        std::optional<std::string> firmware_version{};            // firmwareVersion, up to 50
+        std::optional<std::string> iccid{};                       // iccid of the modem, up to 20
+        std::optional<std::string> imsi{};                        // imsi of the modem, up to 20
+        std::optional<std::string> meter_type{};                  // meterType, up to 25
+        std::optional<std::string> meter_serial_number{};         // meterSerialNumber, up to 25
     };
 
     // Whether the service lets the station in.
