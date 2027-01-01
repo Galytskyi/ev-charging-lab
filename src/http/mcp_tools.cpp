@@ -86,22 +86,28 @@ namespace ev_charging::http
         // the message, such as "route.method"; the object is looked up by
         // its last part, "method".
         //
+        // The name comes as std::string_view, by value: the result is a
+        // reference into object, and a name that is a string literal then
+        // makes no temporary std::string. With a temporary std::string, GCC
+        // would warn that the result may refer to it
+        // (-Wdangling-reference), which it does not.
+        //
         template <typename IsKind>
         const Json& required_field(
             const McpToolFile& file,
             const Json& object,
-            const std::string& field,
+            const std::string_view field,
             const char* kind,
             IsKind is_kind )
         {
-            const auto value = object.find( field.substr( field.find_last_of( '.' ) + 1 ) );
+            const auto value = object.find( std::string( field.substr( field.find_last_of( '.' ) + 1 ) ) );
             if ( value == object.end() )
             {
-                throw field_error( file, field, "the field is required" );
+                throw field_error( file, std::string( field ), "the field is required" );
             }
             if ( !is_kind( *value ) )
             {
-                throw field_error( file, field, std::string( "must be " ) + kind );
+                throw field_error( file, std::string( field ), std::string( "must be " ) + kind );
             }
 
             return *value;
@@ -129,9 +135,10 @@ namespace ev_charging::http
             return text;
         }
 
-        // The object field with the name.
+        // The object field with the name. The name is std::string_view for
+        // the same reason as in required_field.
         //
-        const Json& required_object( const McpToolFile& file, const Json& object, const std::string& field )
+        const Json& required_object( const McpToolFile& file, const Json& object, const std::string_view field )
         {
             return required_field(
                 file,
