@@ -175,7 +175,7 @@ changes with it.
 Ask in plain words, for example "start 3 stations of the profile
 dc-50-multi in Kyiv": Claude calls `start_station` three times, then
 `list_stations`, and the three stations are `online` in
-`GET /v1/stations`, each with its process `ev-station-sim.exe`. "Which
+`GET /v1/stations`, each with its process `ev-charging-station.exe`. "Which
 stations run?" calls `list_stations`; "stop them all" calls
 `stop_station` for each, and the list is empty. Asking for more stations
 than `EVC_MAX_STATIONS` (`20` unless set) starts that many; each one more

@@ -10,12 +10,12 @@
 > reads its frames of OCPP 1.6J, `infrastructure` answers them, and the
 > list of stations of `application` keeps the state, which
 > `GET /v1/stations` shows ("Station Connection" below). The station
-> program `ev-station-sim` connects, boots, reports its connectors and
+> program `ev-charging-station` connects, boots, reports its connectors and
 > sends heartbeats; it uses the modules `domain`, `ocpp` and `text`
 > (UTF-8 text at the boundaries, shared with the service).
 > `POST /v1/stations` starts a station through the use case of
 > `application` and the process runtime of `infrastructure`, which runs
-> `ev-station-sim.exe` on Windows, or the container runtime, which runs
+> `ev-charging-station.exe` on Windows, or the container runtime, which runs
 > the image of the station through podman or docker on Linux ("Station
 > Runtimes" below); the container runtime is tested on Windows against a
 > fake container command and is yet to be checked on a Linux host. The
@@ -72,10 +72,10 @@ through an MCP endpoint.
        │                                                               │                  ╎
        │ WebSocket: heartbeat, status, sessions                        │                  ╎
        │                                                               ▼                  ▼
-  ┌────────────────┐                                          ┌──────────────────┐  ┌────────────┐
-  │    Stations    │◀─────────────────────────────────────────│ Station runtime  │  │ PostgreSQL │
-  │ ev-station-sim │                                          │ process: Windows │  │   later    │
-  └────────────────┘                                          │ container: Linux │  └────────────┘
+  ┌─────────────────────┐                                     ┌──────────────────┐  ┌────────────┐
+  │      Stations       │◀────────────────────────────────────│ Station runtime  │  │ PostgreSQL │
+  │ ev-charging-station │                                     │ process: Windows │  │   later    │
+  └─────────────────────┘                                     │ container: Linux │  └────────────┘
                                                               └──────────────────┘
 
 main            starts the process, returns the exit code
@@ -97,7 +97,7 @@ ocpp            OCPP frames and messages, read into station events
 | `http` | HTTP server, router, request parsing, reply and error bodies; the WebSocket connections of the stations and the check of the request that opens one | `application` |
 | `infrastructure` | The two station runtimes, the answers to the messages of the stations, the clock of the system, storage | `application`, `ocpp` |
 | `composition` | Reads the settings, picks the station runtime, wires the routes; the only module that knows all others | All |
-| `text` | UTF-8 text at the boundaries of the system: the conversion to and from UTF-16 on Windows, environment variables, the console in UTF-8, the log; shared with the station program `ev-station-sim` | Standard library and the Windows API only |
+| `text` | UTF-8 text at the boundaries of the system: the conversion to and from UTF-16 on Windows, environment variables, the console in UTF-8, the log; shared with the station program `ev-charging-station` | Standard library and the Windows API only |
 
 Dependencies go one way. `domain` never knows about HTTP, processes,
 containers or a database, so its rules are tested without any of them.
@@ -121,16 +121,16 @@ and an AI client pass the same checks and reach the same use cases.
         ▼                                ▼
  ProcessStationRuntime          ContainerStationRuntime
  Windows development            Linux host
- runs ev-station-sim.exe        runs the image ev-station-sim
+ runs ev-charging-station.exe        runs the image ev-charging-station
  as a child process             through docker or podman
 ```
 
 | Variable | What it does | Default |
 |---|---|---|
 | `EVC_STATION_RUNTIME` | `process` runs every station as a local process, Windows only; `container` as a container | `process` on Windows, `container` elsewhere |
-| `EVC_STATION_EXECUTABLE` | Path to `ev-station-sim.exe`, which must exist; required when the runtime is `process` | unset |
+| `EVC_STATION_EXECUTABLE` | Path to `ev-charging-station.exe`, which must exist; required when the runtime is `process` | unset |
 | `EVC_CONTAINER_COMMAND` | The container tool; split on spaces, so `docker` or `sudo -n podman` are valid values; read for `container` | `podman` |
-| `EVC_STATION_IMAGE` | Image of the station containers, never pulled; a name that does not start with `-`; read for `container` | `ev-station-sim:dev` |
+| `EVC_STATION_IMAGE` | Image of the station containers, never pulled; a name that does not start with `-`; read for `container` | `ev-charging-station:dev` |
 
 Rules both runtimes follow:
 
@@ -240,7 +240,7 @@ connection.
 ```text
  "start station-01"
     ContainerStationRuntime:  podman run -d --name evc-st-7f3a ...; the command returns at once
-    ProcessStationRuntime:    CreateProcess ev-station-sim.exe, keep the handle
+    ProcessStationRuntime:    CreateProcess ev-charging-station.exe, keep the handle
     ← the answer comes at once; no thread waits for the station
 
  "stop station-01"
@@ -416,7 +416,7 @@ its messages and its silence set.
      │                             │  │ give an id and a token,  │                 │
      │                             │◀─┘ state "starting"         │                 │
      │                             │                             │                 │
-     │                             │ start ev-station-sim with   │                 │
+     │                             │ start ev-charging-station with   │                 │
      │                             │ the station settings and    │                 │
      │                             │ the profile                 │                 │
      │                             │────────────────────────────▶│                 │
@@ -506,8 +506,8 @@ to be too slow.
 ```text
 Windows development                      Linux host
   ├── ev-charging-service   port 8080      ├── ev-charging-service   port 8080
-  ├── ev-station-sim.exe    station-01     ├── docker or podman
-  ├── ev-station-sim.exe    station-02     │     ├── station-01      container
+  ├── ev-charging-station.exe    station-01     ├── docker or podman
+  ├── ev-charging-station.exe    station-02     │     ├── station-01      container
   └── ...                                  │     ├── station-02      container
                                            │     └── ...
                                            └── PostgreSQL            later

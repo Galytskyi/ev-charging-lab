@@ -88,7 +88,7 @@ namespace
         {
             if ( fails )
             {
-                throw StationRuntimeError( "the program ev-station-sim.exe was not found" );
+                throw StationRuntimeError( "the program ev-charging-station.exe was not found" );
             }
 
             if ( while_starting )
@@ -394,7 +394,7 @@ namespace
 
         EXPECT_EQ( outcome.result, StartResult::runtime_unavailable );
         EXPECT_FALSE( outcome.station );
-        EXPECT_EQ( outcome.runtime_failure, "the program ev-station-sim.exe was not found" );
+        EXPECT_EQ( outcome.runtime_failure, "the program ev-charging-station.exe was not found" );
         EXPECT_TRUE( stations.stations().empty() );
 
         runtime.fails = false;

@@ -107,7 +107,7 @@ target_compile_definitions(ocpp_tests
     PRIVATE EVC_OCPP_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/ocpp/1.6")
 gtest_discover_tests(ocpp_tests TEST_PREFIX "ocpp.")
 
-# The tests of the station program ev-station-sim, in a program of their
+# The tests of the station program ev-charging-station, in a program of their
 # own: its settings, through station_core, the library of the station
 # without its main, and the program itself started as a process against a
 # real server of the service, by the test or by the station runtime of
@@ -126,10 +126,10 @@ target_link_libraries(station_tests
 # The test starts the program, so the program is built first; its path
 # depends on the generator (Release/ in it with Visual Studio). The
 # station gets the built-in profile ac-22-type2 of the repository.
-add_dependencies(station_tests ev-station-sim)
+add_dependencies(station_tests ev-charging-station)
 target_compile_definitions(station_tests
     PRIVATE
-        EVC_STATION_PROGRAM="$<TARGET_FILE:ev-station-sim>"
+        EVC_STATION_PROGRAM="$<TARGET_FILE:ev-charging-station>"
         EVC_BUILT_IN_PROFILES="${PROJECT_SOURCE_DIR}/station/profiles"
         "$<$<PLATFORM_ID:Windows>:NOMINMAX;WIN32_LEAN_AND_MEAN>")
 gtest_discover_tests(station_tests TEST_PREFIX "station.")
@@ -190,7 +190,7 @@ endfunction()
 # On Windows the stations run as processes by default, so every test that
 # gets past the settings gives the path of the station program too; on
 # other systems the variable is not read.
-set(evc_station_program_variable "EVC_STATION_EXECUTABLE=$<TARGET_FILE:ev-station-sim>")
+set(evc_station_program_variable "EVC_STATION_EXECUTABLE=$<TARGET_FILE:ev-charging-station>")
 evc_add_program_test(CheckConfigPrintsTheSettings 0
     "EVC_PORT=8080.+EVC_ADMIN_TOKEN=<hidden>.+EVC_MAX_STATIONS=20 \\(default\\).+EVC_STATION_RUNTIME=.+station profiles in .+: ac-7-type2, ac-22-type2, dc-50-multi, dc-150-ccs2, dc-350-hpc.+MCP tools in .+: get_station, list_station_profiles, list_stations, start_station, stop_station"
     "--check-config"
@@ -199,7 +199,7 @@ evc_add_program_test(CheckConfigRefusesAnUnknownStationRuntime 2
     "ERROR EVC_STATION_RUNTIME: \"proces\" is not a station runtime \\(process, container\\)" "--check-config"
     "EVC_ADMIN_TOKEN=test-admin-token;EVC_STATION_RUNTIME=proces")  # evc: not a secret
 evc_add_program_test(CheckConfigPrintsTheContainerSettings 0
-    "EVC_STATION_RUNTIME=container.+EVC_CONTAINER_COMMAND=sudo -n podman.+EVC_STATION_IMAGE=ev-station-sim:dev \\(default\\)"
+    "EVC_STATION_RUNTIME=container.+EVC_CONTAINER_COMMAND=sudo -n podman.+EVC_STATION_IMAGE=ev-charging-station:dev \\(default\\)"
     "--check-config"
     "EVC_ADMIN_TOKEN=test-admin-token;EVC_STATION_RUNTIME=container;EVC_CONTAINER_COMMAND=sudo -n podman")  # evc: not a secret
 evc_add_program_test(CheckConfigRefusesAnImageThatCouldBeAnOption 2
@@ -286,14 +286,14 @@ set_tests_properties(ServiceProgram.CheckConfigRefusesABrokenMcpTool
 # both are refused, so the pattern takes either message.
 add_test(NAME station.Program.PrintsTheVersionOfTheProject
     COMMAND "${CMAKE_COMMAND}"
-        "-DPROGRAM=$<TARGET_FILE:ev-station-sim>"
+        "-DPROGRAM=$<TARGET_FILE:ev-charging-station>"
         "-DARGUMENTS=--version"
         "-DEXPECTED_EXIT_CODE=0"
-        "-DEXPECTED_OUTPUT=^ev-station-sim ${evc_version_pattern}[^.0-9]*$"
+        "-DEXPECTED_OUTPUT=^ev-charging-station ${evc_version_pattern}[^.0-9]*$"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/run_program.cmake")
 add_test(NAME station.Program.RefusesAMissingStationId
     COMMAND "${CMAKE_COMMAND}"
-        "-DPROGRAM=$<TARGET_FILE:ev-station-sim>"
+        "-DPROGRAM=$<TARGET_FILE:ev-charging-station>"
         "-DARGUMENTS="
         "-DEXPECTED_EXIT_CODE=2"
         "-DEXPECTED_OUTPUT=ERROR EVC_STATION_ID( is not set|: the value is empty); the station needs the id the service gave it"

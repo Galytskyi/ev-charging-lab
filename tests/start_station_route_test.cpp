@@ -77,7 +77,7 @@ namespace
         {
             if ( fails )
             {
-                throw StationRuntimeError( "the program C:\\evc\\ev-station-sim.exe cannot be started" );
+                throw StationRuntimeError( "the program C:\\evc\\ev-charging-station.exe cannot be started" );
             }
 
             started.push_back( station );
@@ -395,7 +395,7 @@ namespace
         const json reply = post( R"({"name":"station-01",)" + kyiv + "}", 503 );
 
         EXPECT_EQ( code_of( reply ), "station_runtime_unavailable" );
-        EXPECT_EQ( reply.dump().find( "ev-station-sim" ), std::string::npos ) << reply;
+        EXPECT_EQ( reply.dump().find( "ev-charging-station" ), std::string::npos ) << reply;
         EXPECT_TRUE( stations.stations().empty() );
     }
 

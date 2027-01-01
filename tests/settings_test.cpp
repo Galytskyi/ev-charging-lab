@@ -67,7 +67,7 @@ namespace
         {
             const std::filesystem::path folder = std::filesystem::temp_directory_path() / "evc-settings-test";
             std::filesystem::create_directories( folder );
-            const std::filesystem::path file = folder / "ev-station-sim.exe";
+            const std::filesystem::path file = folder / "ev-charging-station.exe";
             std::ofstream( file, std::ios::binary ).flush();
 
             return file;
@@ -300,7 +300,7 @@ namespace
 #else
         const std::string runtime_lines = "EVC_STATION_RUNTIME=container (default)\n"
                                           "EVC_CONTAINER_COMMAND=podman (default)\n"
-                                          "EVC_STATION_IMAGE=ev-station-sim:dev (default)\n";
+                                          "EVC_STATION_IMAGE=ev-charging-station:dev (default)\n";
 #endif
         EXPECT_EQ(
             describe_settings( read_settings( reader_of( {} ) ) ),
@@ -312,15 +312,15 @@ namespace
             describe_settings( read_settings( reader_of( { { "EVC_STATION_RUNTIME", "container" } } ) ) ),
             "EVC_PORT=8080 (default)\nEVC_ADMIN_TOKEN=<hidden>\nEVC_MAX_STATIONS=20 (default)\n"
             "EVC_STATION_RUNTIME=container\n"
-            "EVC_CONTAINER_COMMAND=podman (default)\nEVC_STATION_IMAGE=ev-station-sim:dev (default)\n" );
+            "EVC_CONTAINER_COMMAND=podman (default)\nEVC_STATION_IMAGE=ev-charging-station:dev (default)\n" );
         EXPECT_EQ(
             describe_settings( read_settings( reader_of(
                 { { "EVC_STATION_RUNTIME", "container" },
                   { "EVC_CONTAINER_COMMAND", "sudo -n podman" },
-                  { "EVC_STATION_IMAGE", "localhost/ev-station-sim:0.2.0" } } ) ) ),
+                  { "EVC_STATION_IMAGE", "localhost/ev-charging-station:0.2.0" } } ) ) ),
             "EVC_PORT=8080 (default)\nEVC_ADMIN_TOKEN=<hidden>\nEVC_MAX_STATIONS=20 (default)\n"
             "EVC_STATION_RUNTIME=container\n"
-            "EVC_CONTAINER_COMMAND=sudo -n podman\nEVC_STATION_IMAGE=localhost/ev-station-sim:0.2.0\n" );
+            "EVC_CONTAINER_COMMAND=sudo -n podman\nEVC_STATION_IMAGE=localhost/ev-charging-station:0.2.0\n" );
     }
 
     // The container command is split on spaces into its words, however
@@ -355,7 +355,7 @@ namespace
         EXPECT_FALSE( settings.station_image_is_default );
 
         const std::string rule = "is not an image name (A-Z, a-z, 0-9 and . _ - / : @, not starting with -)";
-        for ( const std::string image : { "--privileged", "ev station", "ev-station-sim:dev;rm", "Crème", "" } )
+        for ( const std::string image : { "--privileged", "ev station", "ev-charging-station:dev;rm", "Crème", "" } )
         {
             EXPECT_EQ(
                 settings_error(
@@ -395,7 +395,7 @@ namespace
         EXPECT_EQ( settings.station_runtime, ev_charging::composition::StationRuntimeKind::process );
         EXPECT_EQ( ev_charging::infrastructure::path_to_utf8( settings.station_executable ), station_program() );
 
-        const std::string need = "; the stations run as processes and need the path of ev-station-sim.exe";
+        const std::string need = "; the stations run as processes and need the path of ev-charging-station.exe";
         EXPECT_EQ(
             settings_error( bare_reader_of( { { "EVC_ADMIN_TOKEN", test_token } } ) ),
             "EVC_STATION_EXECUTABLE is not set" + need );

@@ -88,7 +88,7 @@
 | 2.3 | Профили станций и `GET /v1/station-profiles` | К1 | |
 | 2.4 | Сообщения OCPP 1.6J | 2.2 | |
 | 2.5 | Подключение станции и её состояния в сервисе | 2.3, 2.4 | |
-| 2.6 | Программа станции `ev-station-sim` | 2.5 | |
+| 2.6 | Программа станции `ev-charging-station` | 2.5 | |
 | 2.7 | Запуск станции процессом и `POST /v1/stations` | 2.6 | |
 | 2.8 | Запуск станции контейнером и образ станции | 2.7 | |
 | К2 | Контрольная точка К2 | 2.2–2.8 | |
@@ -701,7 +701,7 @@ curl.exe -s -i http://localhost:8080/nope                   # 404, тело ош
 
 *Phase 2: One station*
 
-**Что получаем:** `ev-station-sim` — процесс на Windows, контейнер на Linux; сервис запускает станцию по `POST /v1/stations`
+**Что получаем:** `ev-charging-station` — процесс на Windows, контейнер на Linux; сервис запускает станцию по `POST /v1/stations`
 (имя и профиль, токен администратора); станция подключается по WebSocket, шлёт BootNotification и StatusNotification (OCPP 1.6J),
 видна в `GET /v1/stations`. **AI-инструмент:** агент-эксперт по OCPP.
 
@@ -711,7 +711,7 @@ curl.exe -s -i http://localhost:8080/nope                   # 404, тело ош
 | 2.3 | Профили станций и `GET /v1/station-profiles` |
 | 2.4 | Сообщения OCPP 1.6J |
 | 2.5 | Подключение станции и её состояния в сервисе |
-| 2.6 | Программа станции `ev-station-sim` |
+| 2.6 | Программа станции `ev-charging-station` |
 | 2.7 | Запуск станции процессом и `POST /v1/stations` |
 | 2.8 | Запуск станции контейнером и образ станции |
 | К2 | Контрольная точка К2 |
@@ -720,7 +720,7 @@ curl.exe -s -i http://localhost:8080/nope                   # 404, тело ош
 
 ```text
  К1 ──┬──► 2.2 ocpp-expert ──► 2.4 OCPP 1.6J ──┐
-      │                                       ├──► 2.5 подключение ──► 2.6 ev-station-sim
+      │                                       ├──► 2.5 подключение ──► 2.6 ev-charging-station
       └──► 2.3 профили, токен ────────────────┘     и состояния                │
                                                                                ▼
                           К2 ◄── 2.8 контейнер (Linux) ◄── 2.7 запуск процессом, POST
@@ -1007,9 +1007,9 @@ curl.exe -s -o NUL -w "%{http_code}" http://localhost:8080/v1/station-profiles  
 защищён одним мьютексом, и под ним не делается ничего долгого (запись в сеть, лог). Подпротокол сервер должен повторить
 в ответе 101, иначе станция закроет соединение.
 
-### Задача 2.6. Программа станции `ev-station-sim`: подключается, шлёт BootNotification, StatusNotification и Heartbeat
+### Задача 2.6. Программа станции `ev-charging-station`: подключается, шлёт BootNotification, StatusNotification и Heartbeat
 
-*Фаза 2 · Station program ev-station-sim · зависит от: 2.5 · следующая: 2.7*
+*Фаза 2 · Station program ev-charging-station · зависит от: 2.5 · следующая: 2.7*
 
 **Зачем.** Станция — отдельная программа, которая ведёт себя как настоящая зарядная станция: сама подключается и сообщает,
 что жива. Одна и та же программа работает и процессом на Windows, и в контейнере на Linux.
@@ -1022,7 +1022,7 @@ curl.exe -s -o NUL -w "%{http_code}" http://localhost:8080/v1/station-profiles  
 
 1. Перенести функции текста UTF-8 (задача 1.5) без изменений в общую цель, которую видят сервис и станция
    (*по умолчанию `src/text/`; уточнится по итогу задачи 1.5*). Перенос — отдельный коммит.
-2. `station/`: CMake-цель `ev-station-sim`, тонкий `main`, чтение переменных; нет переменной или профиль не читается —
+2. `station/`: CMake-цель `ev-charging-station`, тонкий `main`, чтение переменных; нет переменной или профиль не читается —
    сообщение с именем переменной и код 2 (как у сервиса).
 3. Подключение: адрес `EVC_SERVICE_URL`, подпротокол из профиля (в фазе 2 только `ocpp1.6`), HTTP Basic с id и токеном.
 4. После подключения: BootNotification (`chargePointVendor` — `EV Charging Lab`, `chargePointModel` — id профиля,
@@ -1031,14 +1031,14 @@ curl.exe -s -o NUL -w "%{http_code}" http://localhost:8080/v1/station-profiles  
 5. Потеря соединения — новое подключение каждые 5 с и снова BootNotification (*по умолчанию*).
 6. `--version` печатает версию продукта; каждое сообщение в обе стороны — строка в выводе станции (UTF-8, формат лога задачи 1.4).
 7. Ctrl+C или закрытие — выход с кодом 0.
-8. Тест в ctest: сервер в тесте (как в 2.5), станция заведена в список, тест запускает `ev-station-sim.exe` с переменными
+8. Тест в ctest: сервер в тесте (как в 2.5), станция заведена в список, тест запускает `ev-charging-station.exe` с переменными
    и ждёт `online` до 10 с.
 9. Поправить `docs/station-simulator.md` и `station/README.md`: как собрать и запустить станцию руками.
 
 **Файлы.** Новые: `station/CMakeLists.txt`, `station/src/` (main, настройки, клиент), общая цель текста, тест запуска станции.
 Меняются: корневой `CMakeLists.txt`, `src/infrastructure/` (перенос), `docs/station-simulator.md`, `station/README.md`.
 
-**Коммиты.** Первая строка — `Station program ev-station-sim`.
+**Коммиты.** Первая строка — `Station program ev-charging-station`.
 
 | № | Коммит | Что делает |
 |---|---|---|
@@ -1057,10 +1057,10 @@ curl.exe -s -o NUL -w "%{http_code}" http://localhost:8080/v1/station-profiles  
 
 ```powershell
 ctest --preset windows-vs2019-release -R station
-.\out\build\windows-vs2019-release\station\Release\ev-station-sim.exe --version   # 0.1.0 или новее
+.\out\build\windows-vs2019-release\station\Release\ev-charging-station.exe --version   # 0.1.0 или новее
 ```
 
-**Готово, когда:** в тесте `ev-station-sim.exe` подключается к сервису и за 10 с станция `online` с коннекторами `available`;
+**Готово, когда:** в тесте `ev-charging-station.exe` подключается к сервису и за 10 с станция `online` с коннекторами `available`;
 после разрыва соединения станция подключается снова; без `EVC_STATION_ID` программа выходит с кодом 2 и называет переменную;
 `ocpp-expert` не нашёл ошибок в выводе станции.
 
@@ -1075,7 +1075,7 @@ ctest --preset windows-vs2019-release -R station
 *Фаза 2 · Process runtime and starting a station · зависит от: 2.6 · следующая: 2.8*
 
 **Зачем.** Станцию запускает сам сервис, по запросу администратора, — так дальше будут работать страница и MCP.
-На Windows станция — процесс `ev-station-sim.exe`.
+На Windows станция — процесс `ev-charging-station.exe`.
 
 **Что сейчас.** По плану: программа станции работает (2.6), сервис ведёт список станций (2.5), но завести станцию
 можно только в тесте. Порт `IStationRuntime` и переменные `EVC_STATION_RUNTIME`, `EVC_STATION_EXECUTABLE` описаны
@@ -1120,17 +1120,17 @@ ctest --preset windows-vs2019-release -R station
 
 ```powershell
 $env:EVC_ADMIN_TOKEN = "dev-token"
-$env:EVC_STATION_EXECUTABLE = "$PWD\out\build\windows-vs2019-release\station\Release\ev-station-sim.exe"
+$env:EVC_STATION_EXECUTABLE = "$PWD\out\build\windows-vs2019-release\station\Release\ev-charging-station.exe"
 .\out\build\windows-vs2019-release\src\Release\ev-charging-service.exe
 # во втором окне:
 curl.exe -s -X POST -H "Authorization: Bearer dev-token" -H "Content-Type: application/json" `
   -d '{"name":"station-01","profile":"ac-22-type2"}' http://localhost:8080/v1/stations      # 202, starting
 curl.exe -s -H "Authorization: Bearer dev-token" http://localhost:8080/v1/stations           # через 10 с: online
-tasklist /FI "IMAGENAME eq ev-station-sim.exe"                                               # один процесс
+tasklist /FI "IMAGENAME eq ev-charging-station.exe"                                               # один процесс
 ```
 
 **Готово, когда:** после `POST /v1/stations` за 10 с станция в `GET /v1/stations` — `online`, оба коннектора `available`;
-повтор имени → 409; неверный путь к exe → `--check-config` код 2; после Ctrl+C в окне сервиса процесса `ev-station-sim.exe` нет.
+повтор имени → 409; неверный путь к exe → `--check-config` код 2; после Ctrl+C в окне сервиса процесса `ev-charging-station.exe` нет.
 
 **Ожидаемое время:** 65 мин.
 
@@ -1138,7 +1138,7 @@ tasklist /FI "IMAGENAME eq ev-station-sim.exe"                                  
 и в нём должны быть `SystemRoot` и `PATH` — без `SystemRoot` у процесса не работает сеть. Токен станции не пишется в лог
 и не попадает в командную строку процесса. Ответ — 202 сразу: сервис не ждёт станцию.
 
-### Задача 2.8. Запуск станции контейнером на Linux и образ станции `ev-station-sim`
+### Задача 2.8. Запуск станции контейнером на Linux и образ станции `ev-charging-station`
 
 *Фаза 2 · Container runtime and station image · зависит от: 2.7 · следующая: К2*
 
@@ -1167,7 +1167,7 @@ tasklist /FI "IMAGENAME eq ev-station-sim.exe"                                  
    остановка — `stop -t 10`, потом `rm`; сеть `evc-stations` с той же меткой создаётся, если её нет.
    Пределы памяти и процессора — *по умолчанию*.
 3. Адрес сервиса для станции в контейнере — *по умолчанию `host.containers.internal`; уточнится по проверке на Linux*.
-4. `docker/station.Dockerfile`: сборка в одной стадии, в образе — только `ev-station-sim` и пользователь без прав root,
+4. `docker/station.Dockerfile`: сборка в одной стадии, в образе — только `ev-charging-station` и пользователь без прав root,
    метка `ev-charging=1`; базовый образ — *по умолчанию Debian 12 slim; уточнится*.
 5. `composition`: `EVC_STATION_RUNTIME=container`, `EVC_CONTAINER_COMMAND`, `EVC_STATION_IMAGE`; на Linux по умолчанию `container`.
 6. Тест на Windows: поддельная команда контейнеров (маленькая тестовая программа) записывает свои аргументы и имена переменных;
@@ -1200,7 +1200,7 @@ tasklist /FI "IMAGENAME eq ev-station-sim.exe"                                  
 
 ```bash
 umask 077; cd <папка проекта на целевой машине>
-podman build -f docker/station.Dockerfile -t ev-station-sim:dev .
+podman build -f docker/station.Dockerfile -t ev-charging-station:dev .
 # запустить сервис с EVC_STATION_RUNTIME=container, затем POST /v1/stations
 podman ps --filter label=ev-charging=1        # один контейнер evc-st-xxxx
 ```
@@ -1412,7 +1412,7 @@ DELETE /v1/stations/st-7f3a
 Первая строка: `Stop a station`.
 
 **Какие проверки и почему.** Модульные тесты — порядок состояний без настоящих процессов. Ручная проверка на Windows
-с настоящей `ev-station-sim.exe` — только он показывает, что процесс действительно исчез. Контейнер — на Linux,
+с настоящей `ev-charging-station.exe` — только он показывает, что процесс действительно исчез. Контейнер — на Linux,
 только с разрешения пользователя. В конце задачи — `tester`: сборка и все тесты один раз; он и ставит «готово».
 
 **Как проверить.**
@@ -1420,13 +1420,13 @@ DELETE /v1/stations/st-7f3a
 ```powershell
 # поднять две станции (задача 3.2), затем
 curl.exe -s -X DELETE -H "Authorization: Bearer $env:EVC_ADMIN_TOKEN" http://localhost:8080/v1/stations/<id>
-tasklist /fi "imagename eq ev-station-sim.exe"
+tasklist /fi "imagename eq ev-charging-station.exe"
 ```
 
 - ответ 202 и `stopping`; не позже чем через 10 с станции нет в `GET /v1/stations`, в `tasklist` — на один
   процесс меньше;
 - неизвестный id → 404; второй `DELETE` во время `stopping` → 409;
-- Ctrl+C в окне сервиса → ни одного `ev-station-sim.exe` в `tasklist`.
+- Ctrl+C в окне сервиса → ни одного `ev-charging-station.exe` в `tasklist`.
 
 **Готово, когда:** станция останавливается по `DELETE` и пропадает из списка за 10 с; после выхода сервиса не остаётся
 ни одного процесса станции; тесты проходят.
@@ -1561,7 +1561,7 @@ curl.exe -s -o NUL -w "%{http_code} %{content_type}\n" http://localhost:8080/ui/
 
 - поднять со страницы три станции разных профилей (`ac-7-type2`, `dc-50-multi`, `dc-150-ccs2` — *если 2.0.1 ещё
   не готов, профиль 1.6J; уточнится по итогу фазы 2*); после «Обновить» — все `online`, разъёмы `available`;
-- в `tasklist /fi "imagename eq ev-station-sim.exe"` — три процесса;
+- в `tasklist /fi "imagename eq ev-charging-station.exe"` — три процесса;
 - занятое имя → текст ошибки `station_name_taken`; при `EVC_MAX_STATIONS=3` четвёртая → `station_limit_reached`;
 - «Опустить» одну → `stopping`, после «Обновить» её нет; процессов — два;
 - адрес `вул. Хрещатик, 1, Київ 🔌` показывается в таблице без искажений.
@@ -1698,7 +1698,7 @@ OpenStreetMap: это правило проекта. В конце задачи 
 **Что сделать.**
 
 1. Полная проверка `tester`: сборка без предупреждений, все тесты, проверки фазы 3 из `docs/tasks/validation.md`.
-   На Windows «список совпадает с `docker ps`» проверяется по `tasklist` процессов `ev-station-sim.exe`; контейнеры —
+   На Windows «список совпадает с `docker ps`» проверяется по `tasklist` процессов `ev-charging-station.exe`; контейнеры —
    на Linux, только с разрешения пользователя *(по умолчанию К3 принимается на Windows)*.
 2. Ревью `reviewer` по всем коммитам фазы: важные замечания исправлены, мелкие — в списке на потом.
    Перепроверяется только исправленное.
@@ -2379,7 +2379,7 @@ CMake (копирование `mcp/` рядом с exe, как `ui/`).
 `tester` — в конце задачи: сборка и все тесты один раз; он и ставит «готово».
 
 **Как проверить.** `curl` с `tools/call start_station` → станция в `GET /v1/stations` за 10 с, состояние `online`;
-`stop_station` → станция пропала из списка, процесса `ev-station-sim.exe` нет.
+`stop_station` → станция пропала из списка, процесса `ev-charging-station.exe` нет.
 
 **Готово, когда:** станция поднимается и опускается через `/mcp`; предел, имя и токен проверяются так же, как
 у `POST /v1/stations`; тесты проходят; `tester` подтвердил «Готово, когда».
@@ -2424,7 +2424,7 @@ CMake (копирование `mcp/` рядом с exe, как `ui/`).
 и скрипт проверок — на коммите: в `.mcp.json` не должно быть токена. `tester` — в конце задачи: сборка и все тесты один раз; он и ставит «готово».
 
 **Как проверить.** В новом разговоре из папки разработки: `/mcp` показывает сервер `ev-charging` подключённым;
-просьба «подними 3 станции» → в `GET /v1/stations` три станции `online`, три процесса `ev-station-sim.exe`.
+просьба «подними 3 станции» → в `GET /v1/stations` три станции `online`, три процесса `ev-charging-station.exe`.
 
 **Готово, когда:** из разговора Claude поднимает 3 станции и опускает их; отказ по пределу виден в ответе Claude;
 в `.mcp.json` нет токена; `tester` подтвердил «Готово, когда».

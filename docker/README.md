@@ -6,21 +6,21 @@ and carries the label `ev-charging=1`.
 
 | File | Image | What is in it |
 |---|---|---|
-| `station.Dockerfile` | `ev-station-sim:dev` | The station program `ev-station-sim` alone |
+| `station.Dockerfile` | `ev-charging-station:dev` | The station program `ev-charging-station` alone |
 
 ## The Station Image
 
 ```bash
 umask 077
 cmake --preset linux-release
-cmake --build --preset linux-release --target ev-station-sim
-podman build -f docker/station.Dockerfile -t ev-station-sim:dev .
+cmake --build --preset linux-release --target ev-charging-station
+podman build -f docker/station.Dockerfile -t ev-charging-station:dev .
 ```
 
 `docker build` takes the same arguments.
 
 - **One stage.** The image copies the program the Linux build made,
-  `out/build/linux-release/station/ev-station-sim`; another path is given
+  `out/build/linux-release/station/ev-charging-station`; another path is given
   with `--build-arg STATION_PROGRAM=<path in the repository>` and added to
   `.dockerignore`.
 - **Base:** `docker.io/library/debian:12-slim`, written in full, so podman
@@ -41,5 +41,5 @@ The service starts the containers itself
 by hand, for a look at the image:
 
 ```bash
-podman run --rm ev-station-sim:dev --version
+podman run --rm ev-charging-station:dev --version
 ```

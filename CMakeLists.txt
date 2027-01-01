@@ -51,7 +51,7 @@ include(cmake/dependencies.cmake)
 
 add_subdirectory(src)
 
-# The station program ev-station-sim, which uses some modules of src/.
+# The station program ev-charging-station, which uses some modules of src/.
 add_subdirectory(station)
 
 # The tests, run with ctest.

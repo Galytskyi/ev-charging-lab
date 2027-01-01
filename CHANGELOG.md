@@ -7,6 +7,12 @@ follows Semantic Versioning and is written only in the root
 
 ## Unreleased
 
+### Changed
+
+- The station program `ev-station-sim` is now `ev-charging-station`, and
+  its image `ev-charging-station:dev`, so its name goes with
+  `ev-charging-service`.
+
 ## 0.5.0
 
 The MCP endpoint: an AI client such as Claude Code lists, starts and
@@ -211,7 +217,7 @@ Linux a container, not yet checked on a Linux host.
   message `offline`.
 - `GET /v1/stations` and `GET /v1/stations/{id}`; an unknown id is 404
   `station_not_found`.
-- The station program `ev-station-sim` (`station/`): it reads
+- The station program `ev-charging-station` (`station/`): it reads
   `EVC_STATION_ID`, `EVC_SERVICE_URL`, `EVC_STATION_TOKEN` and
   `EVC_STATION_PROFILE`, the whole profile as JSON of
   `"schema_version": 1`, at most 32 767 characters; a missing or wrong one
@@ -222,7 +228,7 @@ Linux a container, not yet checked on a Linux host.
   output and exits with code 0 on Ctrl+C, Ctrl+Break or SIGTERM. On
   Linux it ignores SIGPIPE, so a connection the service closed is lost
   and made again, and does not end the program. `--version` prints
-  `ev-station-sim 0.2.0`.
+  `ev-charging-station 0.2.0`.
 - The setting `EVC_ADMIN_TOKEN`, required: every path under `/v1/` needs
   `Authorization: Bearer <token>` and answers 401 `unauthorized` without
   it. `--check-config` prints the token as `<hidden>`.
@@ -239,7 +245,7 @@ Linux a container, not yet checked on a Linux host.
 - The settings `EVC_STATION_RUNTIME` (`process` on Windows, `container`
   elsewhere) and `EVC_STATION_EXECUTABLE`, printed by `--check-config`.
 - The container runtime of Linux: each station is a container `evc-<id>`
-  of `EVC_STATION_IMAGE` (`ev-station-sim:dev`), started through
+  of `EVC_STATION_IMAGE` (`ev-charging-station:dev`), started through
   `EVC_CONTAINER_COMMAND` (`podman`) with the label `ev-charging=1`, in
   the network `evc-stations`, with 64 MB of memory and half a processor;
   `--add-host host.containers.internal:host-gateway` lets the station

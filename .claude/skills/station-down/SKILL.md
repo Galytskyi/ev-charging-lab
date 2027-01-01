@@ -163,8 +163,8 @@ echo "after $waited s still in the list: ${left:-none}"
 code=$(curl -s --max-time 5 -o "$RUN/stations.json" -w '%{http_code}' \
   -H "$auth" "$url/v1/stations")
 echo "GET /v1/stations -> $code" | tee -a "$RUN/requests.txt"
-tasklist //FI "IMAGENAME eq ev-station-sim.exe" //NH | tee "$RUN/processes.txt"
-echo "station programs running: $(grep -c ev-station-sim.exe "$RUN/processes.txt")"
+tasklist //FI "IMAGENAME eq ev-charging-station.exe" //NH | tee "$RUN/processes.txt"
+echo "station programs running: $(grep -c ev-charging-station.exe "$RUN/processes.txt")"
 ```
 
 Give the call a timeout of 2 minutes (120000 ms). What the lines say:

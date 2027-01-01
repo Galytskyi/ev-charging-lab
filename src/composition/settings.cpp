@@ -185,7 +185,7 @@ namespace ev_charging::composition
     parse_station_executable( const std::string_view variable, const std::optional<std::string>& value )
     {
         const std::string name( variable );
-        const std::string need = "; the stations run as processes and need the path of ev-station-sim.exe";
+        const std::string need = "; the stations run as processes and need the path of ev-charging-station.exe";
         if ( !value )
         {
             throw SettingsError( name + " is not set" + need );

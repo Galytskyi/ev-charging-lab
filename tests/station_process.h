@@ -1,12 +1,12 @@
 #pragma once
 
-// The station program, ev-station-sim, started by a test as a process of
+// The station program, ev-charging-station, started by a test as a process of
 // its own, with environment variables of its own and its output in a file.
 //
 //   test --> StationProcess( program, variables, output file )
 //                 |  the environment of the test, plus the variables
 //                 v
-//            ev-station-sim  --> its output, line by line, in the file
+//            ev-charging-station  --> its output, line by line, in the file
 //
 // The process is stopped as a person stops it: Ctrl+Break on Windows,
 // SIGTERM on Linux. A process that is still there when the object ends is

@@ -50,7 +50,7 @@ This repository has four connected parts:
 
 | Where | How it starts |
 | --- | --- |
-| Windows development | Built with Visual Studio 2019, run from the build folder; every station runs as a local process `ev-station-sim.exe` |
+| Windows development | Built with Visual Studio 2019, run from the build folder; every station runs as a local process `ev-charging-station.exe` |
 | Linux host | Built with GCC and CMake; every station runs as a container through `docker` or `podman`. The code does not depend on one distribution |
 
 Everything the project puts on a Linux host lives in one folder,
@@ -99,7 +99,7 @@ reads and writes the OCPP messages of the stations and turns them into the
 events of a station, and only `infrastructure` and `composition` use it.
 The module `text` holds UTF-8 text at the boundaries of the system (UTF-16
 on Windows, environment variables, the console, the log) and uses no other
-module; the service and the station program `ev-station-sim` share it.
+module; the service and the station program `ev-charging-station` share it.
 
 `domain` sits at the bottom on purpose. It knows nothing about HTTP,
 containers, the network or the clock, which is what lets the station rules be
@@ -109,8 +109,8 @@ picks from `EVC_STATION_RUNTIME`:
 
 | Runtime | Where | How a station runs |
 | --- | --- | --- |
-| `process` | Windows development, the default there | `ev-station-sim.exe` as a child process of the service |
-| `container` | Linux host, the default there | The image `ev-station-sim` through `docker` or `podman` |
+| `process` | Windows development, the default there | `ev-charging-station.exe` as a child process of the service |
+| `container` | Linux host, the default there | The image `ev-charging-station` through `docker` or `podman` |
 
 The station program and its settings are the same in both runtimes, so a
 station is written and debugged as a process on Windows and then checked in a
@@ -249,7 +249,7 @@ out/build/linux-release/src/ev-charging-service
 ### Station image (Linux)
 
 ```bash
-docker build -f docker/station.Dockerfile -t ev-station-sim:dev .
+docker build -f docker/station.Dockerfile -t ev-charging-station:dev .
 ```
 
 On a host with Podman the same command works through its `docker` emulation,
@@ -288,9 +288,9 @@ The service reads these environment variables at startup:
 | `EVC_ADMIN_TOKEN` | Token of the administrator for every `/v1/` path and for `POST /mcp`; required | unset |
 | `EVC_MAX_STATIONS` | The most stations at the same time, a whole number from 1 to 1000; one more is refused with 429. The server has a thread for the connection of each station, on top of those for the other requests | `20` |
 | `EVC_STATION_RUNTIME` | `process` (Windows only) or `container` | `process` on Windows, `container` elsewhere |
-| `EVC_STATION_EXECUTABLE` | Path to `ev-station-sim.exe`, which must exist; required for `process` | unset |
+| `EVC_STATION_EXECUTABLE` | Path to `ev-charging-station.exe`, which must exist; required for `process` | unset |
 | `EVC_CONTAINER_COMMAND` | Container tool for `container`, split on spaces: `docker`, `podman`, `sudo -n podman` | `podman` |
-| `EVC_STATION_IMAGE` | Image of the station containers for `container`, never pulled | `ev-station-sim:dev` |
+| `EVC_STATION_IMAGE` | Image of the station containers for `container`, never pulled | `ev-charging-station:dev` |
 
 The variables below are planned and come with the features that use them:
 

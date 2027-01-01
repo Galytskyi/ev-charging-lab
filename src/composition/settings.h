@@ -77,13 +77,13 @@ namespace ev_charging::composition
     // containers, and the image when the variable is not set.
     //
     constexpr std::string_view station_image_variable = "EVC_STATION_IMAGE";
-    constexpr std::string_view default_station_image = "ev-station-sim:dev";
+    constexpr std::string_view default_station_image = "ev-charging-station:dev";
 
     // How the stations run, the values of EVC_STATION_RUNTIME.
     //
     enum class StationRuntimeKind
     {
-        process,   // "process": each station is a process of ev-station-sim.exe; Windows only
+        process,   // "process": each station is a process of ev-charging-station.exe; Windows only
         container  // "container": each station is a container of the station image
     };
 
@@ -189,8 +189,8 @@ namespace ev_charging::composition
     std::vector<std::string> parse_container_command( std::string_view variable, std::string_view value );
 
     // Checks the value of the variable of the station image and gives it
-    // back: a name such as "ev-station-sim:dev" or
-    // "localhost/ev-station-sim:0.2.0", made of A-Z, a-z, 0-9 and
+    // back: a name such as "ev-charging-station:dev" or
+    // "localhost/ev-charging-station:0.2.0", made of A-Z, a-z, 0-9 and
     // . _ - / : @, that does not start with "-", so it cannot become an
     // option of the container command. Throws SettingsError otherwise; the
     // message names the variable and the value.

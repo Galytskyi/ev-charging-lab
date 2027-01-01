@@ -101,7 +101,7 @@ namespace ev_charging::composition
                "                       container elsewhere, when not set\n"
                "  " +
                std::string( station_executable_variable ) +
-               "  the path of ev-station-sim.exe; required when the stations run as\n"
+               "  the path of ev-charging-station.exe; required when the stations run as\n"
                "                          processes\n"
                "  " +
                std::string( container_command_variable ) +

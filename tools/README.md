@@ -21,7 +21,7 @@ Helper scripts.
   returns once it answered `{"status":"ok"}` on `/health`, at most 10
   seconds later. The settings come from the environment; the port is
   `EVC_PORT`, 8080 when it is not set, and `EVC_STATION_EXECUTABLE`, when
-  it is not set, becomes the `ev-station-sim.exe` of the same build. It reads the settings with
+  it is not set, becomes the `ev-charging-station.exe` of the same build. It reads the settings with
   `--check-config` first, refuses to start a second service while the one
   it started still runs, and when another program listens on the port it
   names that program and its process id and starts nothing. The process id

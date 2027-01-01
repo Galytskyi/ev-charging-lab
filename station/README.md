@@ -1,6 +1,6 @@
 # station
 
-The station simulator `ev-station-sim`: the program of one station. It
+The station simulator `ev-charging-station`: the program of one station. It
 runs as a local process on Windows and inside a container on Linux. It
 connects to the service, sends heartbeats and reports the state of its
 connectors; charging sessions come later.
@@ -24,8 +24,8 @@ Build it and see its version, in PowerShell from the root of the
 repository:
 
 ```powershell
-cmake --build --preset windows-vs2019-release --target ev-station-sim
-.\out\build\windows-vs2019-release\station\Release\ev-station-sim.exe --version
+cmake --build --preset windows-vs2019-release --target ev-charging-station
+.\out\build\windows-vs2019-release\station\Release\ev-charging-station.exe --version
 ```
 
 How to run it by hand, its settings and its output are in

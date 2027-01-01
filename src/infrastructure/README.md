@@ -28,7 +28,7 @@ application, and `system_random.h` the random bytes of the system behind
 its random source port.
 
 `process_station_runtime.h` is the station runtime of Windows: it starts
-each station as a process of `ev-station-sim.exe` with the settings of
+each station as a process of `ev-charging-station.exe` with the settings of
 the station in its environment, keeps the processes in a job object that
 ends them with the service, and writes the output of each station to
 `logs/stations/<id>.log` next to the service.

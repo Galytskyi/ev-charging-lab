@@ -36,14 +36,14 @@ yet checked on a Linux host.
   the answers to `BootNotification`, `StatusNotification` and `Heartbeat`,
   the states `starting`, `online`, `offline`, `failed` with their
   timeouts, and `GET /v1/stations` and `GET /v1/stations/{id}`.
-- The station program `ev-station-sim` for OCPP 1.6J: its settings from
+- The station program `ev-charging-station` for OCPP 1.6J: its settings from
   environment variables, the connection with its token, `BootNotification`,
   `StatusNotification` for each connector, `Heartbeat` every interval,
   connecting again every 5 s, and the exit with code 0 on a stop. The
   UTF-8 helpers it shares with the service are in the module `text`.
 - Starting a station: `POST /v1/stations` with a name and a profile
   answers 202 `starting` at once; on Windows the service starts
-  `ev-station-sim.exe` as a process with the settings of the station in
+  `ev-charging-station.exe` as a process with the settings of the station in
   its environment, its output in `logs/stations/<id>.log`, in a job
   object that ends it with the service. `EVC_STATION_RUNTIME` and
   `EVC_STATION_EXECUTABLE` are read and checked by `--check-config`.
@@ -103,7 +103,7 @@ Not built yet: the other routes of
 | Step | Result |
 |---|---|
 | 1. Service skeleton | The C++ service answers `GET /health` and serves an empty page at `/ui/` |
-| 2. One station | The `ev-station-sim` image starts, connects and sends heartbeats |
+| 2. One station | The `ev-charging-station` image starts, connects and sends heartbeats |
 | 3. Station control | Page 1: list of stations, buttons to start and stop a station |
 | 4. Station state | Page 2: the state of every station, refreshed without reloading |
 | 5. MCP endpoint | `list_stations`, `get_station`, `start_station`, `stop_station` over `POST /mcp` |

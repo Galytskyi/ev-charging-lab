@@ -72,11 +72,11 @@ first; then, from the repository root:
 
 ```bash
 umask 077
-podman build -f docker/station.Dockerfile -t ev-station-sim:dev .
+podman build -f docker/station.Dockerfile -t ev-charging-station:dev .
 ```
 
 `docker build` takes the same arguments. The image holds only
-`/usr/local/bin/ev-station-sim`, run by the user `station` (uid 10001), not
+`/usr/local/bin/ev-charging-station`, run by the user `station` (uid 10001), not
 root, and carries the label `ev-charging=1`. Its base is
 `docker.io/library/debian:12-slim`, so the program must be built against
 glibc 2.36 or older. [docker/README.md](../docker/README.md) has the details.
@@ -117,7 +117,7 @@ the station program of the same build:
 
 ```powershell
 $env:EVC_ADMIN_TOKEN = "dev-token"
-$env:EVC_STATION_EXECUTABLE = "$PWD\out\build\windows-vs2019-release\station\Release\ev-station-sim.exe"
+$env:EVC_STATION_EXECUTABLE = "$PWD\out\build\windows-vs2019-release\station\Release\ev-charging-station.exe"
 .\out\build\windows-vs2019-release\src\Release\ev-charging-service.exe
 ```
 
@@ -140,7 +140,7 @@ EVC_ADMIN_TOKEN=dev-token out/build/linux-release/src/ev-charging-service --chec
 
 ```powershell
 $env:EVC_ADMIN_TOKEN = "dev-token"
-$env:EVC_STATION_EXECUTABLE = "$PWD\out\build\windows-vs2019-release\station\Release\ev-station-sim.exe"
+$env:EVC_STATION_EXECUTABLE = "$PWD\out\build\windows-vs2019-release\station\Release\ev-charging-station.exe"
 .\out\build\windows-vs2019-release\src\Release\ev-charging-service.exe --check-config
 ```
 
@@ -159,7 +159,7 @@ EVC_PORT=8080 (default)
 EVC_ADMIN_TOKEN=<hidden>
 EVC_MAX_STATIONS=20 (default)
 EVC_STATION_RUNTIME=process (default)
-EVC_STATION_EXECUTABLE=<repository>\out\build\windows-vs2019-release\station\Release\ev-station-sim.exe
+EVC_STATION_EXECUTABLE=<repository>\out\build\windows-vs2019-release\station\Release\ev-charging-station.exe
 station profiles in <folder>/profiles: ac-7-type2, ac-22-type2, dc-50-multi, dc-150-ccs2, dc-350-hpc
 MCP tools in <folder>/mcp: get_station, list_station_profiles, list_stations, start_station, stop_station
 ```
@@ -169,7 +169,7 @@ On Linux, where the stations run as containers by default:
 ```text
 EVC_STATION_RUNTIME=container (default)
 EVC_CONTAINER_COMMAND=podman (default)
-EVC_STATION_IMAGE=ev-station-sim:dev (default)
+EVC_STATION_IMAGE=ev-charging-station:dev (default)
 ```
 
 The log goes to the standard output in UTF-8, one line for each event: the
@@ -201,7 +201,7 @@ broken description of an MCP tool too; no message shows the token:
 
 ```text
 2026-12-20T10:20:30Z ERROR EVC_ADMIN_TOKEN is not set; the service needs the administrator token
-2026-12-20T10:20:30Z ERROR EVC_STATION_EXECUTABLE: "C:\nope\ev-station-sim.exe" is not a file; the stations run as processes and need the path of ev-station-sim.exe
+2026-12-20T10:20:30Z ERROR EVC_STATION_EXECUTABLE: "C:\nope\ev-charging-station.exe" is not a file; the stations run as processes and need the path of ev-charging-station.exe
 2026-12-20T10:20:30Z ERROR station profile <folder>/profiles/ac-7-type2.json: connectors[0].max_power_kw: 0 is not above zero
 2026-12-20T10:20:30Z ERROR MCP tool <folder>/mcp/get_station.json: inputSchema.properties.id.pattern: is required for a part of route.path
 ```
@@ -214,9 +214,9 @@ The service reads seven environment variables:
 | `EVC_ADMIN_TOKEN` | none, required | Token of the administrator, which every request to `/v1/` and to `/mcp` carries as `Authorization: Bearer <token>`; 1 or more of `A`-`Z`, `a`-`z`, `0`-`9` and `- . _ ~ + / =` |
 | `EVC_MAX_STATIONS` | `20` | The most stations at the same time, a whole number from 1 to 1000. Every station in the list counts, whatever its state, until it leaves the list; one more answers `429 station_limit_reached`. The open connection of each station keeps one thread of the server, so the server may start one thread more for each station, on top of those it keeps for the other requests |
 | `EVC_STATION_RUNTIME` | `process` on Windows, `container` elsewhere | How stations run: `process` (Windows only) or `container`, in lower case |
-| `EVC_STATION_EXECUTABLE` | none; required for `process` | Path of `ev-station-sim.exe`, which must exist; a relative path is taken from the current folder. Not read for `container` |
+| `EVC_STATION_EXECUTABLE` | none; required for `process` | Path of `ev-charging-station.exe`, which must exist; a relative path is taken from the current folder. Not read for `container` |
 | `EVC_CONTAINER_COMMAND` | `podman` | For `container`: the container tool, split on spaces into its words, each passed as it is, never through a shell: `docker`, `podman`, `sudo -n podman` |
-| `EVC_STATION_IMAGE` | `ev-station-sim:dev` | For `container`: the image of the stations; `A`-`Z`, `a`-`z`, `0`-`9` and `. _ - / : @`, not starting with `-`. It is never pulled: it must be on the host |
+| `EVC_STATION_IMAGE` | `ev-charging-station:dev` | For `container`: the image of the stations; `A`-`Z`, `a`-`z`, `0`-`9` and `. _ - / : @`, not starting with `-`. It is never pulled: it must be on the host |
 
 The port is written in the digits 0-9 alone: no sign, no spaces around it,
 no other letters; leading zeros are taken, `08080` is port 8080.
@@ -268,7 +268,7 @@ it:
 curl -s -X POST -H "Authorization: Bearer dev-token" -H "Content-Type: application/json" \
   --data-binary @tests/data/start_station_kyiv.json http://localhost:8080/v1/stations
 curl -s -H "Authorization: Bearer dev-token" http://localhost:8080/v1/stations
-tasklist /FI "IMAGENAME eq ev-station-sim.exe"
+tasklist /FI "IMAGENAME eq ev-charging-station.exe"
 ```
 
 The body is the file `tests/data/start_station_kyiv.json`: a station in
@@ -296,7 +296,7 @@ closes its connection, so within about two seconds the `GET` prints
 `404`, the station is gone from the list, and `tasklist` shows one
 process fewer. After Ctrl+C or Ctrl+Break in the window of the service
 the service stops every station the same way before it closes its port,
-and no `ev-station-sim.exe` is left.
+and no `ev-charging-station.exe` is left.
 
 On Linux, with the station image built and the service started with
 `EVC_STATION_RUNTIME=container` (the default there), the same `POST` starts

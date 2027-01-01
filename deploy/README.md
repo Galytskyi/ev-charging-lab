@@ -49,12 +49,12 @@ Deployment of the service to a Linux host.
 ## Stations as Containers
 
 On the host the service runs every station as a container of the image
-`ev-station-sim`, through `podman` or `docker` (`EVC_CONTAINER_COMMAND`,
+`ev-charging-station`, through `podman` or `docker` (`EVC_CONTAINER_COMMAND`,
 `podman` by default). What it puts on the host:
 
 | What | Name | Label |
 |---|---|---|
-| Image of the station, built on the host | `ev-station-sim:dev` (`EVC_STATION_IMAGE`) | `ev-charging=1` |
+| Image of the station, built on the host | `ev-charging-station:dev` (`EVC_STATION_IMAGE`) | `ev-charging=1` |
 | Network of the stations, made at the first start | `evc-stations` | `ev-charging=1` |
 | One container for each station | `evc-<id of the station>` | `ev-charging=1` |
 
@@ -64,7 +64,7 @@ never pulled from a registry:
 ```bash
 umask 077
 cd ~/ev-charging/<folder of the repository>
-podman build -f docker/station.Dockerfile -t ev-station-sim:dev .
+podman build -f docker/station.Dockerfile -t ev-charging-station:dev .
 ```
 
 The containers publish no port to the host: a station connects to the

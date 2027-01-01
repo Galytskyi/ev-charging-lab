@@ -41,7 +41,7 @@ number. No other file holds the number by hand. From there it reaches:
 |---|---|
 | The service | `GET /health` answers `{"status":"ok","version":"0.1.0"}`; `GET /` names the service, its version, the API version and the station image; the `Server` header of every answer is `EVChargingLab/0.1.0`; `ev-charging-service --version` prints `ev-charging-service 0.1.0` |
 | The station simulator | `--version`; the `firmwareVersion` field of its BootNotification |
-| The station image | the tag `ev-station-sim:0.1.0`; `ev-station-sim:dev` stays for local builds |
+| The station image | the tag `ev-charging-station:0.1.0`; `ev-charging-station:dev` stays for local builds |
 | The MCP server | the server version it reports when a client connects |
 | The web pages | the footer and the developer console (Servers) |
 | Git | the tag `v0.1.0` on the commit of the release |

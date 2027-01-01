@@ -11,7 +11,7 @@
 
 | Что | Как видно |
 |---|---|
-| `ev-station-sim` — процесс на Windows, контейнер на Linux | запускается через `IStationRuntime` (`EVC_STATION_RUNTIME`) |
+| `ev-charging-station` — процесс на Windows, контейнер на Linux | запускается через `IStationRuntime` (`EVC_STATION_RUNTIME`) |
 | WebSocket `/stations/{id}/connection`, подпротокол `ocpp1.6` | станция подключается |
 | BootNotification принят, StatusNotification Available | станция `online`, коннекторы `available` в `GET /v1/stations` |
 | Минимальный `POST /v1/stations` (имя и профиль) | сервис сам запускает станцию; ответ 202, `starting` (*по умолчанию*) |
@@ -55,7 +55,7 @@
 | 2.3 | Профили станций и `GET /v1/station-profiles` | К1 |
 | 2.4 | Сообщения OCPP 1.6J | 2.2 |
 | 2.5 | Подключение станции и её состояния в сервисе | 2.3, 2.4 |
-| 2.6 | Программа станции `ev-station-sim` | 2.5 |
+| 2.6 | Программа станции `ev-charging-station` | 2.5 |
 | 2.7 | Запуск станции процессом и `POST /v1/stations` | 2.6 |
 | 2.8 | Запуск станции контейнером и образ станции | 2.7 |
 | К2 | Контрольная точка К2 | 2.2–2.8 |

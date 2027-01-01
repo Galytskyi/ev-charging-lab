@@ -1,7 +1,7 @@
 #pragma once
 
 // The station runtime of Linux: each station is a container of the image
-// of the station program, ev-station-sim, started through the container
+// of the station program, ev-charging-station, started through the container
 // command, podman or docker, which works the same with both.
 //
 //   start( station )

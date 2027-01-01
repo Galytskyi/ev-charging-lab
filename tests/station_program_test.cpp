@@ -1,10 +1,10 @@
-// Tests the station program ev-station-sim against a real server of the
+// Tests the station program ev-charging-station against a real server of the
 // service: the server with the routes and the station connections of the
 // service listens on a free port, a station is put in its list directly,
-// and the test starts ev-station-sim with the settings of that station.
+// and the test starts ev-charging-station with the settings of that station.
 //
 //   test --> StationList: st-7f3a, ac-22-type2, token
-//        --> ev-station-sim (EVC_STATION_ID, EVC_SERVICE_URL,
+//        --> ev-charging-station (EVC_STATION_ID, EVC_SERVICE_URL,
 //                            EVC_STATION_TOKEN, EVC_STATION_PROFILE)
 //                 |  WebSocket, OCPP 1.6J
 //                 v
@@ -102,12 +102,12 @@ namespace
         //
         ~StationProgramTest() override
         {
-            std::cout << "--- the output of ev-station-sim ---\n" << output() << "--- end ---\n";
+            std::cout << "--- the output of ev-charging-station ---\n" << output() << "--- end ---\n";
             std::error_code ignored;
             std::filesystem::remove( output_, ignored );
         }
 
-        // Starts ev-station-sim with the settings of the station of the
+        // Starts ev-charging-station with the settings of the station of the
         // tests.
         //
         std::unique_ptr<StationProcess> start_station() const
@@ -115,7 +115,7 @@ namespace
             return start_station_at( server.station_url( station_id ) );
         }
 
-        // Starts ev-station-sim with the settings of the station of the
+        // Starts ev-charging-station with the settings of the station of the
         // tests and the URL given.
         //
         std::unique_ptr<StationProcess> start_station_at( const std::string& service_url ) const

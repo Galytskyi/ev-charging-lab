@@ -1,11 +1,11 @@
 // Tests the station runtime of Windows with the real station program: the
-// runtime starts ev-station-sim.exe against a real server of the service,
+// runtime starts ev-charging-station.exe against a real server of the service,
 // the station comes online with its connectors available, its output is
 // in its log file, and stop, the end of the runtime or a program that is
 // not there leave no station process behind.
 //
 //   test --> StationList: st-7f3a, ac-22-type2, token
-//        --> ProcessStationRuntime::start --> ev-station-sim.exe
+//        --> ProcessStationRuntime::start --> ev-charging-station.exe
 //                 |  WebSocket, OCPP 1.6J
 //                 v
 //            server --> GET /v1/stations/st-7f3a: online, available
@@ -97,7 +97,7 @@ namespace
         return true;
     }
 
-    // How many processes of ev-station-sim.exe this test program started
+    // How many processes of ev-charging-station.exe this test program started
     // and are still running.
     //
     int station_processes()
@@ -114,7 +114,7 @@ namespace
         for ( BOOL found = Process32FirstW( snapshot, &entry ); found; found = Process32NextW( snapshot, &entry ) )
         {
             if ( entry.th32ParentProcessID == GetCurrentProcessId() &&
-                 _wcsicmp( entry.szExeFile, L"ev-station-sim.exe" ) == 0 )
+                 _wcsicmp( entry.szExeFile, L"ev-charging-station.exe" ) == 0 )
             {
                 ++count;
             }
@@ -124,7 +124,7 @@ namespace
         return count;
     }
 
-    // True when no process of ev-station-sim.exe of this test program is
+    // True when no process of ev-charging-station.exe of this test program is
     // left within a second. A process that has ended may still be listed
     // for a moment, while another program, such as a virus scanner, holds
     // a handle to it.
@@ -316,7 +316,7 @@ namespace
     //
     TEST_F( ProcessStationRuntimeTest, FailsWhenTheProgramIsNotThere )
     {
-        runtime = runtime_of( log_folder / "missing" / "ev-station-sim.exe" );
+        runtime = runtime_of( log_folder / "missing" / "ev-charging-station.exe" );
 
         try
         {

@@ -1,4 +1,4 @@
-// The entry point of ev-station-sim, the program of one simulated charging
+// The entry point of ev-charging-station, the program of one simulated charging
 // station. It only turns the command line into UTF-8 and hands it to
 // run_program, which returns the exit code.
 //

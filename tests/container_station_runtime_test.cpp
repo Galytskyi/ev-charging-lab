@@ -59,7 +59,7 @@ namespace
     // The image the runtime starts, and the one the fake command does not
     // have.
     //
-    const std::string image = "ev-station-sim:dev";
+    const std::string image = "ev-charging-station:dev";
     const std::string missing_image = "missing-image";
 
     // One call of the fake command: its arguments and its environment,

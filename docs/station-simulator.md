@@ -5,7 +5,7 @@
 > service of the connection is built too: the check of the id, the token
 > and the subprotocol, the answers to `BootNotification`,
 > `StatusNotification` and `Heartbeat`, the log of every message, and the
-> timeouts below. The station program `ev-station-sim` is built for OCPP
+> timeouts below. The station program `ev-charging-station` is built for OCPP
 > 1.6J: its settings, the connection, `BootNotification`,
 > `StatusNotification`, `Heartbeat`, connecting again, and the stop
 > ("Running a Station by Hand" below). The service starts it with
@@ -16,8 +16,8 @@
 
 ## What a Station Is
 
-A station is the program `ev-station-sim`: a local process on Windows, a
-container of the image `ev-station-sim` on Linux. It behaves like
+A station is the program `ev-charging-station`: a local process on Windows, a
+container of the image `ev-charging-station` on Linux. It behaves like
 a real charger: it connects to the service, reports that it is alive, reports
 its state and runs charging sessions with a simulated flow of energy.
 
@@ -242,19 +242,19 @@ The station program has timeouts of its own:
 ## Running a Station by Hand
 
 The build makes the program next to the service, in the build folder:
-`station/Release/ev-station-sim.exe` on Windows (Visual Studio puts the
-configuration in the path), `station/ev-station-sim` on Linux. In
+`station/Release/ev-charging-station.exe` on Windows (Visual Studio puts the
+configuration in the path), `station/ev-charging-station` on Linux. In
 PowerShell, from the repository root:
 
 ```powershell
-cmake --build --preset windows-vs2019-release --target ev-station-sim
-.\out\build\windows-vs2019-release\station\Release\ev-station-sim.exe --version   # ev-station-sim 0.5.0
+cmake --build --preset windows-vs2019-release --target ev-charging-station
+.\out\build\windows-vs2019-release\station\Release\ev-charging-station.exe --version   # ev-charging-station 0.5.0
 
 $env:EVC_STATION_ID = "st-7f3a"
 $env:EVC_SERVICE_URL = "ws://localhost:8080/stations/st-7f3a/connection"
 $env:EVC_STATION_TOKEN = "<token of the station>"
 $env:EVC_STATION_PROFILE = Get-Content -Raw -Encoding UTF8 station\profiles\ac-22-type2.json
-.\out\build\windows-vs2019-release\station\Release\ev-station-sim.exe
+.\out\build\windows-vs2019-release\station\Release\ev-charging-station.exe
 ```
 
 The service accepts only the stations it knows, with their tokens: those
@@ -269,5 +269,5 @@ on Windows, SIGINT or SIGTERM on Linux: it closes its connection, writes
 `stopped` and exits with code 0. The service stops a station it started
 by closing its connection with code 1000 (normal closure): the station
 writes that the service stopped it and exits with code 0 as well; every
-other close of the connection is a break after which it connects again. `ev-station-sim --help` lists the
+other close of the connection is a break after which it connects again. `ev-charging-station --help` lists the
 settings and the exit codes.

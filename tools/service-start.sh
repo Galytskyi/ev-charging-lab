@@ -58,7 +58,7 @@ case "$(uname -s)" in
 esac
 
 program=out/build/windows-vs2019-release/src/Release/ev-charging-service.exe
-station_program=out/build/windows-vs2019-release/station/Release/ev-station-sim.exe
+station_program=out/build/windows-vs2019-release/station/Release/ev-charging-station.exe
 state=out/service.state
 helper=tools/service-windows.ps1
 # How long the service may take to answer on /health, in seconds.

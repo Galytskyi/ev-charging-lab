@@ -1,7 +1,7 @@
 # text
 
 UTF-8 text at the boundaries of the system, shared by the service and the
-station program `ev-station-sim`. Inside both programs text is UTF-8 in
+station program `ev-charging-station`. Inside both programs text is UTF-8 in
 `std::string`; this module is where it crosses the boundary of Windows and
 reaches the console:
 

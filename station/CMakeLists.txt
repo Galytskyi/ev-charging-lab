@@ -1,4 +1,4 @@
-# The station program ev-station-sim: one simulated charging station. The
+# The station program ev-charging-station: one simulated charging station. The
 # same program runs as a local process on Windows and in a container on
 # Linux; the service passes its settings as environment variables.
 #
@@ -8,8 +8,8 @@
 #
 # The station uses no module of the service besides these: it knows the
 # service only through its WebSocket connection. On Windows the program is
-# station/Release/ev-station-sim.exe in the build folder, on Linux
-# station/ev-station-sim.
+# station/Release/ev-charging-station.exe in the build folder, on Linux
+# station/ev-charging-station.
 
 # Everything but main, in a library, so the tests can use it too.
 add_library(station_core STATIC
@@ -35,8 +35,8 @@ target_compile_definitions(station_core
 
 # The program. It only hands the command line to station_core and returns
 # the exit code.
-add_executable(ev-station-sim src/main.cpp)
-target_link_libraries(ev-station-sim PRIVATE station_core ev_charging_warnings)
+add_executable(ev-charging-station src/main.cpp)
+target_link_libraries(ev-charging-station PRIVATE station_core ev_charging_warnings)
 
 # The folder of the Visual Studio solution.
-set_target_properties(station_core ev-station-sim PROPERTIES FOLDER "Station")
+set_target_properties(station_core ev-charging-station PROPERTIES FOLDER "Station")

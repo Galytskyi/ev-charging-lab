@@ -1,7 +1,7 @@
 #pragma once
 
 // The station runtime of Windows: each station is a process of the
-// station program, ev-station-sim.exe, started by the service.
+// station program, ev-charging-station.exe, started by the service.
 //
 //   start( station )
 //     |  start_command with the path of the program and no argument, never

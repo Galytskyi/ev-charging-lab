@@ -1,7 +1,7 @@
 #pragma once
 
 // The station runtime, as a port: what starts and stops the program of a
-// station, ev-station-sim. application asks it to start a station and
+// station, ev-charging-station. application asks it to start a station and
 // does not wait for the station; infrastructure gives a runtime that runs
 // each station as a process on Windows or as a container on Linux, and a
 // test gives one of its own that starts nothing.
