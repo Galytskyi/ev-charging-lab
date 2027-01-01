@@ -298,7 +298,9 @@ namespace
         const std::string runtime_lines =
             "EVC_STATION_RUNTIME=process (default)\nEVC_STATION_EXECUTABLE=" + station_program() + "\n";
 #else
-        const std::string runtime_lines = "EVC_STATION_RUNTIME=container (default)\n";
+        const std::string runtime_lines = "EVC_STATION_RUNTIME=container (default)\n"
+                                          "EVC_CONTAINER_COMMAND=podman (default)\n"
+                                          "EVC_STATION_IMAGE=ev-station-sim:dev (default)\n";
 #endif
         EXPECT_EQ(
             describe_settings( read_settings( reader_of( {} ) ) ),
