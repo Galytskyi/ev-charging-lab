@@ -42,6 +42,15 @@ cmake --build --preset linux-release
 ctest --preset linux-release
 ```
 
+GCC refuses code that Visual Studio lets through, so a change of C++ code
+is checked on Linux before a push. The skill
+[linux-check](.claude/skills/linux-check/SKILL.md) does it when the owner
+asks ("build on the target machine", «собери на целевой машине»): it runs
+[tools/linux-check.sh](tools/linux-check.sh) over SSH, with the host from
+`EVC_TEST_HOST`, in an `ubuntu:24.04` container with GCC 13 as GitHub
+Actions, reports every compiler error and the tests, and at the end removes
+all it put on the host.
+
 ## Run
 
 ```bash

@@ -167,5 +167,5 @@ Two or three lines, nothing else:
 
 ## Linux
 
-The preset `linux-release` (GCC and Ninja) is built on the Linux host when
-it is needed; this skill has no steps for it yet.
+The preset `linux-release` (GCC and Ninja) is built on the Linux test host
+by the skill [linux-check](../linux-check/SKILL.md).
