@@ -34,9 +34,13 @@ jobs:
           - name: linux
             runner: ubuntu-24.04
             preset: linux-release
+            # Ninja goes on after a file that fails (-k 0), so one run
+            # shows every compiler error, not only the first.
+            build_args: "-- -k 0"
           - name: windows
             runner: windows-2022
             preset: windows-vs2022-release
+            build_args: ""
     defaults:
       run:
         # Git Bash on Windows, so that both jobs run the same commands.
@@ -54,7 +58,7 @@ jobs:
         run: cmake --preset "${{ matrix.preset }}"
 
       - name: Build
-        run: cmake --build --preset "${{ matrix.preset }}"
+        run: cmake --build --preset "${{ matrix.preset }}" ${{ matrix.build_args }}
 
       - name: Test
         run: ctest --preset "${{ matrix.preset }}"
