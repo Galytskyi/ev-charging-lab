@@ -76,8 +76,11 @@ namespace
         return ev_charging::infrastructure::parse_station_profile( { path, content } );
     }
 
+#ifdef _WIN32
     // Looks at the condition every tenth of a second until it holds or the
-    // time passes; gives whether it holds.
+    // time passes; gives whether it holds. Only the tests that start real
+    // station processes on Windows wait, so on other systems it is left
+    // out: GCC warns about a function that nothing calls.
     //
     bool wait_until( const std::chrono::milliseconds time, const std::function<bool()>& condition )
     {
@@ -94,7 +97,6 @@ namespace
         return true;
     }
 
-#ifdef _WIN32
     // How many processes of ev-station-sim.exe this test program started
     // and are still running.
     //

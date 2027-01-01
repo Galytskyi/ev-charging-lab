@@ -310,7 +310,7 @@ namespace
         ASSERT_TRUE( server.bound() );
 
         const std::string ping = R"({"jsonrpc":"2.0","id":1,"method":"ping"})";
-        for ( const std::string authorization :
+        for ( const std::string& authorization :
               { std::string(), std::string( "Bearer other" ), "Basic " + admin_token } )
         {
             McpHeaders headers;

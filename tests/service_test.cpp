@@ -189,9 +189,9 @@ namespace
         ASSERT_TRUE( at_limit );
         EXPECT_EQ( at_limit->status, 401 );
 
-        for ( const std::string& method : { "POST", "PUT", "PATCH", "DELETE" } )
+        for ( const char* method : { "POST", "PUT", "PATCH", "DELETE" } )
         {
-            for ( const std::string& path : { "/v1/stations", "/nope" } )
+            for ( const char* path : { "/v1/stations", "/nope" } )
             {
                 const httplib::Result reply = server.send( method, path, "", std::string( limit + 1, 'a' ) );
                 ASSERT_TRUE( reply ) << method << " " << path;
