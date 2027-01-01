@@ -102,6 +102,11 @@ build.
   the label `ev-charging=1` ([deploy/README.md](deploy/README.md)).
 - `out/` holds the build trees and the logs of test runs (`out/runs/`), and
   is not in git.
+- `docs/tasks/` holds the plan, the phases and the task cards the project
+  was built from by AI agents, and `docs/results/main/` the results of that run:
+  tasks, time and tokens. The cards are in Russian, as they were written,
+  and keep their task numbers: the rules on English and on references do
+  not apply to `docs/tasks/`.
 
 ## Code Rules the Compiler Does Not Check
 
@@ -202,7 +207,7 @@ Never:
 | Work on the station container | [docs/station-simulator.md](docs/station-simulator.md) |
 | Check security controls | [docs/security.md](docs/security.md) |
 | Deploy to the target host | [deploy/README.md](deploy/README.md) |
-| Start a new feature | the behaviour of the product in [docs/](docs/README.md); a specification with the skill [spec](.claude/skills/spec/SKILL.md), in [specs/](specs/README.md), under [the constitution](.specify/memory/constitution.md) |
+| Start a new feature | the phase and its task ([docs/tasks/](docs/tasks/plan.md)); the behaviour of the product is described in [docs/](docs/README.md). Specifications ([specs/README.md](specs/README.md), the skill [spec](.claude/skills/spec/SKILL.md), [the constitution](.specify/memory/constitution.md)) are kept for a later trial and are not used now |
 | Find any other document | [docs/README.md](docs/README.md) |
 
 ## Source-of-Truth Order

@@ -35,6 +35,8 @@ ev-charging-lab/
 |   +-- roadmap.md            current baseline and next steps
 |   +-- CODING_STYLE.md       code, comment and commit rules
 |   +-- documentation-structure.md   this map
+|   +-- tasks/                the plan, phases, task cards
+|   +-- results/main/         results of the run: tasks, time, tokens
 |
 +-- src/                      C++ service: domain, application, http,
 |                             infrastructure, composition; a README.md
@@ -69,14 +71,18 @@ Every folder has a `README.md` with its purpose.
 | [ui.md](ui.md) | Screens by role, the map, the developer console, frontend files | A screen or a frontend file changes |
 | [build-and-run.md](build-and-run.md) | Requirements, build, settings, smoke check | A command or a setting changes |
 | [change-checklist.md](change-checklist.md) | Steps before a commit | A step is added or removed |
-| [roadmap.md](roadmap.md) | What is built and what comes next | A step is finished or the roadmap changes |
+| [roadmap.md](roadmap.md) | What is built and what comes next | A step is finished or the plan changes |
 | [CODING_STYLE.md](CODING_STYLE.md) | Code, comment and commit rules | A rule changes |
 | [versioning.md](versioning.md) | Versions of the product, interfaces, files and data | A versioned part is added or its rule changes |
+| [tasks/](tasks/plan.md) | The plan, the phases and the task cards the project was built from by AI agents, in Russian | Does not change |
+| [results/main/](results/main/phases.md) | The results of the run: tasks, time and tokens | A run ends |
 
 ## Constitution and Feature Specifications
 
 A constitution with the project principles and one specification folder
-per feature; the behaviour of the product is described in `docs/`.
+per feature. They are kept for a later, separate trial of spec-driven
+development and are not used now: features are planned as phases and tasks,
+and the behaviour of the product is described in `docs/`.
 
 | File | Holds | Updated when |
 |---|---|---|

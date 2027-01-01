@@ -32,7 +32,8 @@ folder.
 
 - [constitution.md](../.specify/memory/constitution.md) and
   [specs/](../specs/README.md) — the principles and the feature
-  specifications of spec-driven development.
+  specifications of spec-driven development; kept for a later trial and not
+  used now.
 - [CODING_STYLE.md](CODING_STYLE.md) — how code, comments and commits are
   written.
 - [versioning.md](versioning.md) — the version of the product, of its
@@ -41,6 +42,10 @@ folder.
   through before its commit.
 - [documentation-structure.md](documentation-structure.md) — the detailed map
   of the documents: what each file holds and when it is updated.
+- [tasks/](tasks/plan.md) — the plan, the phases and the task cards the
+  project was built from, in Russian.
+- [results/main/](results/main/phases.md) — the results of the run: tasks, time and
+  tokens.
 
 ## Update Rule
 

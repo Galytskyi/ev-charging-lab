@@ -4,6 +4,10 @@ Each folder here describes one feature that changes behaviour: what it does,
 why, what is in and out, how it behaves from the outside and when it is done.
 A spec holds no steps of work.
 
+Specifications are not part of the current way of work: features are planned
+as phases and tasks, and the behaviour of the product is described in `docs/`.
+This folder is kept for a later, separate trial of spec-driven development.
+
 ## Folder of a Feature
 
 ```text

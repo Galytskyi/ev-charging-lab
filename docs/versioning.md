@@ -19,11 +19,11 @@ version. It follows Semantic Versioning, `MAJOR.MINOR.PATCH`:
 | Part | Grows when | Example |
 |---|---|---|
 | `MAJOR` | an interface changes in a way that breaks its users; `1` when the first full version works end to end | `1.0.0` |
-| `MINOR` | a new feature works | `0.1.0` → `0.2.0` |
+| `MINOR` | a new feature works; every checkpoint at the end of a phase | `0.1.0` → `0.2.0` |
 | `PATCH` | an error is fixed, nothing new is added | `0.2.0` → `0.2.1` |
 
 Before the first full version the product stays at `0.x.y`: `0.1.0` is the
-service skeleton, and each next step of the roadmap raises `MINOR`.
+service skeleton, and each next phase raises `MINOR`.
 
 ### One Source
 
@@ -81,7 +81,7 @@ when a change would break the other side.
 
 | The change | What to do |
 |---|---|
-| A new feature works, a step of the roadmap is finished | raise `MINOR` in `CMakeLists.txt`, add a section to `CHANGELOG.md`, tag the commit |
+| A new feature works, a phase is finished | raise `MINOR` in `CMakeLists.txt`, add a section to `CHANGELOG.md`, tag the commit |
 | An error is fixed in a released version | raise `PATCH`, a line in `CHANGELOG.md`, tag the commit |
 | An interface changes in a breaking way | a new version of that interface (`/v2/`, a new `schema_version`), a line in `CHANGELOG.md`; before `1.0.0` a change of `/v1/` may stay in `/v1/`, with a line under "Changed" in `CHANGELOG.md` |
 | Anything else | no version change; the work is listed in `CHANGELOG.md` under "Unreleased" |

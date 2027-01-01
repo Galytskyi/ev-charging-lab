@@ -322,7 +322,7 @@ The same checks of the whole repository: `sh tools/check.sh`.
 | Build and run the service | [docs/build-and-run.md](docs/build-and-run.md) |
 | Install the service on a Linux host or remove it | [deploy/README.md](deploy/README.md) |
 | See what is built and what comes next | [docs/roadmap.md](docs/roadmap.md) |
-| Start a new feature | the behaviour of the product in [docs/](docs/README.md); a specification in [specs/](specs/README.md) |
+| Start a new feature | the phase and its task ([docs/tasks/](docs/tasks/plan.md)); the behaviour of the product is described in [docs/](docs/README.md). Specifications ([specs/README.md](specs/README.md)) are kept for a later trial and are not used now |
 | Follow the code, comment and commit rules | [docs/CODING_STYLE.md](docs/CODING_STYLE.md) |
 | Give instructions to coding assistants | [AGENTS.md](AGENTS.md) |
 | Go through the steps before a commit | [docs/change-checklist.md](docs/change-checklist.md) |

@@ -15,5 +15,6 @@ paths:
   hashes, no planning documents, no names of other products.
 - Diagrams are Mermaid.
 - The behaviour of the product is described in `docs/` and kept in step
-  with the code.
+  with the code. Features are planned as phases and tasks; specifications
+  in `specs/` are not used now.
 - After a change run `git diff --check`.

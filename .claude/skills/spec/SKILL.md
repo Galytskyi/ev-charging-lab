@@ -7,7 +7,8 @@ description: Write the specification of one feature of EV Charging Lab in specs/
 
 A spec says **what** a feature does and **why**, as seen from the outside:
 requests and answers, messages, pages, settings, exit codes. It does not say
-how the code is built, and it holds no steps of work.
+how the code is built, and it holds no steps of work. The work itself is
+planned as phases and tasks and only points to this file.
 
 ## 1. Read first
 

@@ -433,7 +433,15 @@ panel at the bottom of the window, like the developer tools of a browser.
 Built: the menu with the console and its tabs Traffic and Servers. The
 tab Stations, the station runtime test and the health item are planned.
 
-## Planned
+## Order of Work
+
+The screens were built in this order, and all four are built:
+
+1. Administrator: table of stations with "start" and "stop"; the developer
+   menu and console.
+2. State of every station refreshed without reloading.
+3. Map and the driver screens.
+4. Operator screens with the event log.
 
 "Start charging" and "My charging" on the driver screens, and "Finish
 session" on the operator card, come with the charging sessions.

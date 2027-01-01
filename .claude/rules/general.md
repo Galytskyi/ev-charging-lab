@@ -5,6 +5,9 @@ These rules hold for every file of this repository. The full rules are in
 kind of file.
 
 - Everything here is in English: code, comments, documents, commit messages.
+- The one exception is `docs/tasks/`, the plan, the phases and the task
+  cards the project was built from: they stay
+  in Russian, as they were written, and keep their task numbers.
 - Development and every check run on Windows with Visual Studio 2019, where
   stations run as processes. A Linux host with containers is the deployment
   target; it is checked separately, with the owner's permission.
