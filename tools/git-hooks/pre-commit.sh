@@ -13,8 +13,8 @@
 #   - a password inside a URL (ws, wss, http, https, postgres);
 #   - GitHub and Atlassian tokens, private keys;
 #   - any password, secret, token or API key written as a quoted value;
-#   - files that hold secrets: .env, keys and certificates, the local
-#     settings of the coding assistant.
+#   - files that hold secrets: .env, keys and certificates, a local folder
+#     of secrets, the local settings of the coding assistant.
 #
 # The hook reads the staged version of every file the commit adds or changes,
 # whole, as it will be committed. It prints the file and the line number,
@@ -64,6 +64,7 @@ bad_files=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=
             if (lower ~ /(^|\/)\.env\.example$/) next
             if (lower ~ /(^|\/)\.env(\..*)?$/ ||
                 lower ~ /\.(pem|key|p12|pfx|jks)$/ ||
+                lower ~ /(^|\/)private\// ||
                 lower == ".claude/settings.local.json" ||
                 lower ~ /(^|\/)(id_rsa|id_ed25519)/)
                 print
