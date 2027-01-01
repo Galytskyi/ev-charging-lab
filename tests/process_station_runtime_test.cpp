@@ -262,7 +262,13 @@ namespace
         const auto stop_began = std::chrono::steady_clock::now();
         runtime->stop( station_id );
 
-        EXPECT_GE( std::chrono::steady_clock::now() - stop_began, short_grace );
+        // Windows ends a wait with a time limit on a tick of its timer, so
+        // by steady_clock the wait may end a little before the limit (a run
+        // measured 999.6 ms for 1000 ms). The check is that stop waited the
+        // grace period instead of returning at once, so it allows this much
+        // less.
+        constexpr std::chrono::milliseconds timer_tolerance( 100 );
+        EXPECT_GE( std::chrono::steady_clock::now() - stop_began, short_grace - timer_tolerance );
         EXPECT_TRUE( no_station_process_left() );
         EXPECT_NE( output().find( "BootNotification" ), std::string::npos ) << output();
         EXPECT_EQ( output().find( station_token ), std::string::npos );
