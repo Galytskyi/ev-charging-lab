@@ -44,6 +44,20 @@ Helper scripts.
   code page of the caller's console, and sends Ctrl+Break to that console,
   which works even when Ctrl+C is turned off for the processes of the
   caller. The two scripts above call it; it is not run by hand.
+- `linux-check.sh probe|run|clean` builds and tests the working tree on a
+  Linux test host over SSH, the way the Linux job of GitHub Actions does:
+  an `ubuntu:24.04` container with GCC 13, CMake, Ninja and the preset
+  `linux-release`. The host is `EVC_TEST_HOST`, an ssh destination.
+  `probe` only reads the host; `run` copies the files git knows, builds
+  with `-k 0` (every compiler error in one run) and runs `ctest`, and a
+  later `run` builds only the changed files; `clean` removes all the check
+  put on the host and lists what is left. Everything on the host stays in
+  `~/ev-charging/gcc-check`, with no root and no installed package. The
+  files of each command go to `out/runs/<date>_linux-<command>/`
+  (`errors.txt` holds the compiler errors, each once). Exit codes: 0 done
+  (`run`: built and all tests passed), 1 the build or a test failed, or
+  `clean` found something left, 2 no `EVC_TEST_HOST` or an unknown
+  command, 3 SSH failed or the image could not be prepared.
 - `git-hooks/` holds the git hook `pre-commit.sh`: it stops a commit with
   a secret and then runs `check.sh --staged`. Git does not install hooks
   from a repository, so it is copied to `.git/hooks/` after a clone:
