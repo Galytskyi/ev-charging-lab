@@ -15,7 +15,8 @@ follows Semantic Versioning and is written only in the root
   artifact for 7 days.
 - A pushed tag `v<version>` publishes that package as a release of the
   repository; a tag with a hyphen is a trial build, and only the last 5
-  trial builds are kept.
+  trial builds are kept. "Run workflow" publishes a release too, with the
+  tag it is given or `v<version>`.
 
 ### Changed
 

@@ -9,6 +9,12 @@
 # last KEEP_PRERELEASES trial builds are kept; a version is never deleted
 # by the workflow.
 #
+# "Run workflow" can publish a release too: tick "Publish the package as
+# a release" and give the tag, or leave it empty for v<version>. The
+# workflow then puts the tag on the commit it built; a tag that exists
+# already is refused. A tag made with the token of the workflow starts no
+# new run, so the package is built once.
+#
 # The programs are built inside a Rocky Linux 8 container, not on the
 # Ubuntu of the runner. A Linux program needs the C library (glibc) of the
 # system it was built on, or a newer one: Rocky Linux 8 has glibc 2.28, so
@@ -40,6 +46,15 @@ name: Package
 on:
   push:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish the package as a release"
+        type: boolean
+        default: false
+      tag:
+        description: "Tag of the release: v<version>, or v<version>-<name> for a trial build; empty gives v<version>"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -156,8 +171,11 @@ jobs:
   release:
     name: Publish the release
     needs: package
-    # Only a pushed tag that starts with v publishes a release.
-    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    # A pushed tag that starts with v publishes a release, and so does
+    # "Run workflow" with "Publish the package as a release" ticked.
+    if: >-
+      (github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.release)
     runs-on: ubuntu-24.04
     # Only this job may write releases and delete tags.
     permissions:
@@ -166,18 +184,39 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       PACKAGE_NAME: ${{ needs.package.outputs.name }}
       VERSION: ${{ needs.package.outputs.version }}
+      # The tag typed in "Run workflow", passed through the environment so
+      # that the text is never read as a command.
+      TAG_INPUT: ${{ inputs.tag }}
 
     steps:
       - name: Check the tag against the version
         run: |
+          # A pushed tag is taken as it is; "Run workflow" gives the typed
+          # tag, or v<version> when none was typed.
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+              tag="$GITHUB_REF_NAME"
+          else
+              tag="${TAG_INPUT:-v$VERSION}"
+          fi
+
           # The tag is v<version> of the root CMakeLists.txt, or
-          # v<version>-<anything> for a trial build; another tag would give
-          # the release a version the programs do not have.
-          case "$GITHUB_REF_NAME" in
-              "v$VERSION" | "v$VERSION"-*) echo "tag $GITHUB_REF_NAME, version $VERSION" ;;
-              *) echo "::error::The tag $GITHUB_REF_NAME does not match the version $VERSION; use v$VERSION or v$VERSION-<name>"
-                 exit 1 ;;
-          esac
+          # v<version>-<name> for a trial build, the name of letters, digits
+          # and dots; another tag would give the release a version the
+          # programs do not have.
+          if ! printf '%s\n' "$tag" | grep -Eqx "v${VERSION//./\\.}(-[A-Za-z0-9.]+)?"; then
+              echo "::error::The tag $tag does not match the version $VERSION; use v$VERSION or v$VERSION-<name>"
+              exit 1
+          fi
+
+          # "Run workflow" makes the tag, so it must not exist yet: a
+          # release is never moved to another commit.
+          if [ "$GITHUB_EVENT_NAME" != push ] && gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+              echo "::error::The tag $tag exists already; give another one, such as v$VERSION-<name>"
+              exit 1
+          fi
+
+          echo "tag $tag, version $VERSION, commit $GITHUB_SHA"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
 
       - name: Take the package
         uses: actions/download-artifact@v8
@@ -188,11 +227,18 @@ jobs:
       - name: Publish the release
         run: |
           # A tag with a hyphen is a trial build, published as a pre-release.
+          # A pushed tag must be there already (--verify-tag); from "Run
+          # workflow" the tag is made on the commit that was built.
           kind=""
-          case "$GITHUB_REF_NAME" in *-*) kind="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" "package/$PACKAGE_NAME.tgz" \
-              --repo "$GITHUB_REPOSITORY" --verify-tag $kind \
-              --title "EV Charging Lab $GITHUB_REF_NAME" \
+          case "$TAG" in *-*) kind="--prerelease" ;; esac
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+              where="--verify-tag"
+          else
+              where="--target $GITHUB_SHA"
+          fi
+          gh release create "$TAG" "package/$PACKAGE_NAME.tgz" \
+              --repo "$GITHUB_REPOSITORY" $where $kind \
+              --title "EV Charging Lab $TAG" \
               --notes "The Linux package of EV Charging Lab $VERSION, built in Rocky Linux 8 from the commit $GITHUB_SHA. What it holds and how to unpack it: docs/build-and-run.md, \"Linux Package of GitHub Actions\". What changed: CHANGELOG.md."
 
       - name: Keep the last trial builds

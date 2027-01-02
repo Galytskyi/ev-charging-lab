@@ -150,6 +150,13 @@ git push github v0.5.0
 Tags are pushed one at a time: GitHub starts no workflow for a push of
 more than three tags at once.
 
+The same is done from the page of GitHub, without git: the tab Actions,
+the workflow "Package", "Run workflow", the branch to build, a tick in
+"Publish the package as a release", and the tag, or nothing for
+`v<version>`. The workflow puts the tag on the commit it built and
+publishes the release; a tag that exists already is refused, so a
+release is never moved to another commit.
+
 A tag with a hyphen, such as `v0.5.0-rc1`, is a trial build: it is
 published as a pre-release, and only the last 5 trial builds are kept
 (`KEEP_PRERELEASES` in the workflow); older ones are deleted with their
