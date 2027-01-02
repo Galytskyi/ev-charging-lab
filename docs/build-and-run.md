@@ -105,7 +105,7 @@ The artifact is at the bottom of the summary of the run, or comes with
 ev-charging-linux-<version>-<commit>.zip       what GitHub gives
 +-- ev-charging-linux-<version>-<commit>.tgz   keeps the modes of the files
     +-- ev-charging/
-        +-- VERSION.txt                    version, commit, branch, date of the build
+        +-- VERSION.txt                    version, commit, branch or tag, date of the build
         +-- SHA256SUMS                     checksums of every file
         +-- ev-charging-service            the service
         +-- ev-charging-station            the station program
@@ -129,6 +129,38 @@ ev-charging/ev-charging-service --check-config
 
 `docker load` takes the same file. The service then starts every station
 as a container of the loaded image.
+
+### Releases
+
+An artifact is gone after 7 days. A package to keep is published as a
+release of the repository: the tab Code, the block "Releases" on the right,
+or `github.com/Galytskyi/ev-charging-lab/releases`. A release shows its
+date, its tag and the commit it was built from, and holds the `.tgz` of the
+package; it stays until someone deletes it.
+
+A pushed tag publishes the release. The tag is `v` and the version of the
+root `CMakeLists.txt`; another version stops the job "Publish the release"
+with an error:
+
+```bash
+git tag v0.5.0
+git push github v0.5.0
+```
+
+Tags are pushed one at a time: GitHub starts no workflow for a push of
+more than three tags at once.
+
+A tag with a hyphen, such as `v0.5.0-rc1`, is a trial build: it is
+published as a pre-release, and only the last 5 trial builds are kept
+(`KEEP_PRERELEASES` in the workflow); older ones are deleted with their
+tags. A version without a hyphen is never deleted by the workflow. Several
+releases are deleted at once with `gh`, for example every trial build:
+
+```bash
+gh release list --repo Galytskyi/ev-charging-lab --limit 1000 --json tagName,isPrerelease \
+    --jq '.[] | select(.isPrerelease) | .tagName' |
+    xargs -n 1 gh release delete --repo Galytskyi/ev-charging-lab --yes --cleanup-tag
+```
 
 ## Run
 

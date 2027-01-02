@@ -1,7 +1,13 @@
 # Builds the Linux programs of EV Charging Lab for deployment and keeps
 # them as one artifact to download from the page of the run, on every
 # push to any branch and on request from the Actions tab ("Run workflow",
-# with the branch to build).
+# with the branch to build). The artifact is kept for 7 days.
+#
+# A pushed tag v<version> also publishes the package as a release of the
+# repository, kept until it is deleted: v0.5.0 is a version, a tag with a
+# hyphen such as v0.5.0-rc1 is a trial build (a pre-release). Only the
+# last KEEP_PRERELEASES trial builds are kept; a version is never deleted
+# by the workflow.
 #
 # The programs are built inside a Rocky Linux 8 container, not on the
 # Ubuntu of the runner. A Linux program needs the C library (glibc) of the
@@ -19,7 +25,7 @@
 #   ev-charging-linux-<version>-<commit>.zip       what GitHub gives
 #   +-- ev-charging-linux-<version>-<commit>.tgz   keeps the modes of the files
 #       +-- ev-charging/
-#           +-- VERSION.txt                    version, commit, branch, date
+#           +-- VERSION.txt                    version, commit, branch or tag, date
 #           +-- SHA256SUMS                     checksums of every file
 #           +-- ev-charging-service            the service
 #           +-- ev-charging-station            the station program
@@ -45,11 +51,19 @@ env:
   STATION_IMAGE: ev-charging-station:dev
   # The build folder of the preset linux-release.
   BUILD_DIR: out/build/linux-release
+  # How many trial builds (pre-releases) the releases keep; older ones are
+  # deleted with their tags.
+  KEEP_PRERELEASES: 5
 
 jobs:
   package:
     name: Package for Linux (Rocky Linux 8)
     runs-on: ubuntu-24.04
+    # The job release takes the package by its name and checks the tag
+    # against the version.
+    outputs:
+      name: ${{ steps.package.outputs.name }}
+      version: ${{ steps.package.outputs.version }}
 
     steps:
       - name: Check out the repository
@@ -91,6 +105,7 @@ jobs:
           docker run --rm "$STATION_IMAGE" --version
 
       - name: Make the package
+        id: package
         run: |
           umask 077
           # --version prints a line of the log first, then
@@ -107,7 +122,7 @@ jobs:
           {
               echo "version: $version"
               echo "commit:  $GITHUB_SHA"
-              echo "branch:  $GITHUB_REF_NAME"
+              echo "from:    $GITHUB_REF_TYPE $GITHUB_REF_NAME"
               echo "built:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
               echo "system:  Rocky Linux 8, glibc 2.28, GCC 13"
           } > "$package/VERSION.txt"
@@ -115,6 +130,8 @@ jobs:
 
           tar -C "$RUNNER_TEMP/package" -czf "$RUNNER_TEMP/$name.tgz" ev-charging
           echo "PACKAGE_NAME=$name" >> "$GITHUB_ENV"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Check the package with Podman
         run: |
@@ -135,3 +152,60 @@ jobs:
           path: ${{ runner.temp }}/${{ env.PACKAGE_NAME }}.tgz
           retention-days: 7
           if-no-files-found: error
+
+  release:
+    name: Publish the release
+    needs: package
+    # Only a pushed tag that starts with v publishes a release.
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-24.04
+    # Only this job may write releases and delete tags.
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PACKAGE_NAME: ${{ needs.package.outputs.name }}
+      VERSION: ${{ needs.package.outputs.version }}
+
+    steps:
+      - name: Check the tag against the version
+        run: |
+          # The tag is v<version> of the root CMakeLists.txt, or
+          # v<version>-<anything> for a trial build; another tag would give
+          # the release a version the programs do not have.
+          case "$GITHUB_REF_NAME" in
+              "v$VERSION" | "v$VERSION"-*) echo "tag $GITHUB_REF_NAME, version $VERSION" ;;
+              *) echo "::error::The tag $GITHUB_REF_NAME does not match the version $VERSION; use v$VERSION or v$VERSION-<name>"
+                 exit 1 ;;
+          esac
+
+      - name: Take the package
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.PACKAGE_NAME }}
+          path: package
+
+      - name: Publish the release
+        run: |
+          # A tag with a hyphen is a trial build, published as a pre-release.
+          kind=""
+          case "$GITHUB_REF_NAME" in *-*) kind="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" "package/$PACKAGE_NAME.tgz" \
+              --repo "$GITHUB_REPOSITORY" --verify-tag $kind \
+              --title "EV Charging Lab $GITHUB_REF_NAME" \
+              --notes "The Linux package of EV Charging Lab $VERSION, built in Rocky Linux 8 from the commit $GITHUB_SHA. What it holds and how to unpack it: docs/build-and-run.md, \"Linux Package of GitHub Actions\". What changed: CHANGELOG.md."
+
+      - name: Keep the last trial builds
+        run: |
+          # The pre-releases, newest published first (createdAt is the date of
+          # the commit, the same for tags on one commit); all after the first
+          # KEEP_PRERELEASES are deleted with their tags. Two tags pushed at
+          # once run this step at the same time, so a release the other run
+          # has deleted already is not an error.
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 \
+              --json tagName,isPrerelease,publishedAt \
+              --jq "[.[] | select(.isPrerelease)] | sort_by(.publishedAt) | reverse | .[$KEEP_PRERELEASES:] | .[].tagName" |
+          while read -r tag; do
+              echo "delete the trial build $tag"
+              gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || echo "$tag is gone already"
+          done

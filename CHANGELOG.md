@@ -13,6 +13,9 @@ follows Semantic Versioning and is written only in the root
   Rocky Linux 8 (glibc 2.28, GCC 13), tests them, builds the station image
   and keeps all of it, with the folders the service needs, as one
   artifact for 7 days.
+- A pushed tag `v<version>` publishes that package as a release of the
+  repository; a tag with a hyphen is a trial build, and only the last 5
+  trial builds are kept.
 
 ### Changed
 
