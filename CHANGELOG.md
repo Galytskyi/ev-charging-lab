@@ -7,7 +7,17 @@ follows Semantic Versioning and is written only in the root
 
 ## Unreleased
 
+### Added
+
+- The workflow "Package" of GitHub Actions builds the Linux programs in
+  Rocky Linux 8 (glibc 2.28, GCC 13), tests them, builds the station image
+  and keeps all of it, with the folders the service needs, as one
+  artifact for 7 days.
+
 ### Changed
+
+- The base of the station image is now Rocky Linux 8 minimal instead of
+  Debian 12 slim, the system the package is built on.
 
 - The station program `ev-station-sim` is now `ev-charging-station`, and
   its image `ev-charging-station:dev`, so its name goes with

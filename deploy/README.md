@@ -78,7 +78,10 @@ the image and the network stay until the cleanup of "Rules" above.
 The host may have a system GCC older than the project needs (GCC 11 or
 newer). The service and the station program are then built in a build
 container or with `gcc-toolset`, and against a C library no newer than
-glibc 2.36 of the base image of the station.
+glibc 2.28 of the base image of the station. The package of GitHub
+Actions is built that way, in Rocky Linux 8, and holds the image already
+built ([docs/build-and-run.md](../docs/build-and-run.md), "Linux Package of
+GitHub Actions").
 
 The first run of the containers on a host is checked by hand, with the
 owner's permission: build the image and the service, start the service,

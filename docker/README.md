@@ -23,10 +23,15 @@ podman build -f docker/station.Dockerfile -t ev-charging-station:dev .
   `out/build/linux-release/station/ev-charging-station`; another path is given
   with `--build-arg STATION_PROGRAM=<path in the repository>` and added to
   `.dockerignore`.
-- **Base:** `docker.io/library/debian:12-slim`, written in full, so podman
-  does not ask which registry a short name means. The program links the C
-  and C++ libraries of the system, so it is built against glibc 2.36 or
-  older.
+- **Base:** `docker.io/library/rockylinux:8-minimal`, written in full, so
+  podman does not ask which registry a short name means. The program links
+  the C and C++ libraries of the system, so it is built against glibc 2.28
+  or older; the package of GitHub Actions is built in Rocky Linux 8
+  ([docs/build-and-run.md](../docs/build-and-run.md), "Linux Package of
+  GitHub Actions").
+- **User.** The minimal image has no `useradd`, so the user `station`
+  (uid 10001) and its group are written to `/etc/passwd` and `/etc/group`
+  directly.
 - **No root.** The program is owned by root with mode `0555`, whatever the
   umask of the build host, and runs as the user `station` (uid 10001).
 - **No setting and no secret in the image.** The service gives each

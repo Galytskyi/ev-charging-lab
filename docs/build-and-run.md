@@ -78,8 +78,57 @@ podman build -f docker/station.Dockerfile -t ev-charging-station:dev .
 `docker build` takes the same arguments. The image holds only
 `/usr/local/bin/ev-charging-station`, run by the user `station` (uid 10001), not
 root, and carries the label `ev-charging=1`. Its base is
-`docker.io/library/debian:12-slim`, so the program must be built against
-glibc 2.36 or older. [docker/README.md](../docker/README.md) has the details.
+`docker.io/library/rockylinux:8-minimal`, so the program must be built
+against glibc 2.28 or older. [docker/README.md](../docker/README.md) has the
+details.
+
+## Linux Package of GitHub Actions
+
+The workflow [.github/workflows/package.yml](../.github/workflows/package.yml)
+builds the Linux programs for deployment and keeps them as an artifact of
+the run for 7 days. It runs on every push to any branch and on request:
+the Actions tab, the workflow "Package", "Run workflow", and the branch to
+build.
+
+The programs are built in a `rockylinux:8` container, with GCC 13 of
+`gcc-toolset-13` and the preset `linux-release`, and all tests run there. A
+Linux program needs the C library (glibc) of the system it was built on or
+a newer one; Rocky Linux 8 has glibc 2.28, so the programs run on RHEL 8,
+on Ubuntu 24.04 and in any image with glibc 2.28 or newer. The log of the
+step "Show the C library the programs need" names the newest glibc each
+program uses.
+
+The artifact is at the bottom of the summary of the run, or comes with
+`gh run download <run id>`:
+
+```text
+ev-charging-linux-<version>-<commit>.zip       what GitHub gives
++-- ev-charging-linux-<version>-<commit>.tgz   keeps the modes of the files
+    +-- ev-charging/
+        +-- VERSION.txt                    version, commit, branch, date of the build
+        +-- SHA256SUMS                     checksums of every file
+        +-- ev-charging-service            the service
+        +-- ev-charging-station            the station program
+        +-- ev-charging-station-image.tar  the station image, ev-charging-station:dev
+        +-- ui/                            the page, from frontend/
+        +-- profiles/                      the station profiles, from station/profiles/
+        +-- mcp/                           the descriptions of the MCP tools, from mcp/
+```
+
+The zip does not keep the mode that lets a file run, so the files are in a
+`.tgz` inside it. The folders `ui`, `profiles` and `mcp` lie next to the
+service, where it looks for them. On a Linux host:
+
+```bash
+umask 077
+tar -xzf ev-charging-linux-<version>-<commit>.tgz
+(cd ev-charging && sha256sum -c SHA256SUMS)
+podman load -i ev-charging/ev-charging-station-image.tar
+ev-charging/ev-charging-service --check-config
+```
+
+`docker load` takes the same file. The service then starts every station
+as a container of the loaded image.
 
 ## Run
 

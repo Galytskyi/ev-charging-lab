@@ -1,0 +1,137 @@
+# Builds the Linux programs of EV Charging Lab for deployment and keeps
+# them as one artifact to download from the page of the run, on every
+# push to any branch and on request from the Actions tab ("Run workflow",
+# with the branch to build).
+#
+# The programs are built inside a Rocky Linux 8 container, not on the
+# Ubuntu of the runner. A Linux program needs the C library (glibc) of the
+# system it was built on, or a newer one: Rocky Linux 8 has glibc 2.28, so
+# the programs run on RHEL 8, on Ubuntu 24.04 and in any image with glibc
+# 2.28 or newer. The Ubuntu 24.04 of the runner has glibc 2.39, too new
+# for RHEL 8. The compiler is GCC 13 of gcc-toolset-13, the usual way to
+# get a new GCC on RHEL 8.
+#
+# The build runs with "docker run", not as a container job, because the
+# same job then builds the station image with the Docker of the runner.
+#
+# What the artifact holds:
+#
+#   ev-charging-linux-<version>-<commit>.zip       what GitHub gives
+#   +-- ev-charging-linux-<version>-<commit>.tgz   keeps the modes of the files
+#       +-- ev-charging/
+#           +-- VERSION.txt                    version, commit, branch, date
+#           +-- SHA256SUMS                     checksums of every file
+#           +-- ev-charging-service            the service
+#           +-- ev-charging-station            the station program
+#           +-- ev-charging-station-image.tar  the station image
+#           +-- ui/  profiles/  mcp/           the folders the service needs
+#
+# The zip of GitHub does not keep the mode that lets a file run, so the
+# files go into a .tgz first.
+
+name: Package
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The image the programs are built in.
+  BUILD_IMAGE: docker.io/library/rockylinux:8
+  # The name the service looks for by default (EVC_STATION_IMAGE).
+  STATION_IMAGE: ev-charging-station:dev
+  # The build folder of the preset linux-release.
+  BUILD_DIR: out/build/linux-release
+
+jobs:
+  package:
+    name: Package for Linux (Rocky Linux 8)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Build and test in Rocky Linux 8
+        run: |
+          # The container installs the tools, then configures, builds and
+          # tests with the preset linux-release. Ninja goes on after a file
+          # that fails (-k 0), so one run shows every compiler error.
+          docker run --rm -v "$PWD:/src" -w /src "$BUILD_IMAGE" bash -c '
+              set -euo pipefail
+              umask 077
+              dnf install -y -q --enablerepo=powertools \
+                  gcc-toolset-13-gcc-c++ cmake ninja-build
+              export PATH="/opt/rh/gcc-toolset-13/root/usr/bin:$PATH"
+              g++ --version | head -n 1
+              cmake --preset linux-release
+              cmake --build --preset linux-release -- -k 0
+              ctest --preset linux-release
+          '
+          # The container ran as root; the files go back to the runner user.
+          sudo chown -R "$(id -u):$(id -g)" out
+
+      - name: Show the C library the programs need
+        run: |
+          # The newest glibc symbol each program uses: 2.28 or older means
+          # the program runs on RHEL 8.
+          for program in "$BUILD_DIR/src/ev-charging-service" "$BUILD_DIR/station/ev-charging-station"; do
+              newest=$(objdump -T "$program" | grep -o 'GLIBC_[0-9.]*' | sort -V | tail -n 1)
+              echo "$(basename "$program"): $newest"
+          done
+
+      - name: Build the station image
+        run: |
+          # docker/station.Dockerfile copies the program from the build
+          # folder, the path .dockerignore lets through.
+          docker build -f docker/station.Dockerfile -t "$STATION_IMAGE" .
+          docker run --rm "$STATION_IMAGE" --version
+
+      - name: Make the package
+        run: |
+          umask 077
+          # --version prints a line of the log first, then
+          # "ev-charging-service <version>"; only that line is taken.
+          version=$("$BUILD_DIR/src/ev-charging-service" --version | awk '$1 == "ev-charging-service" { print $2 }')
+          name="ev-charging-linux-$version-${GITHUB_SHA::7}"
+          package="$RUNNER_TEMP/package/ev-charging"
+          mkdir -p "$package"
+
+          cp "$BUILD_DIR/src/ev-charging-service" "$BUILD_DIR/station/ev-charging-station" "$package/"
+          cp -r "$BUILD_DIR/src/ui" "$BUILD_DIR/src/profiles" "$BUILD_DIR/src/mcp" "$package/"
+          docker save -o "$package/ev-charging-station-image.tar" "$STATION_IMAGE"
+
+          {
+              echo "version: $version"
+              echo "commit:  $GITHUB_SHA"
+              echo "branch:  $GITHUB_REF_NAME"
+              echo "built:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+              echo "system:  Rocky Linux 8, glibc 2.28, GCC 13"
+          } > "$package/VERSION.txt"
+          (cd "$package" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS)
+
+          tar -C "$RUNNER_TEMP/package" -czf "$RUNNER_TEMP/$name.tgz" ev-charging
+          echo "PACKAGE_NAME=$name" >> "$GITHUB_ENV"
+
+      - name: Check the package with Podman
+        run: |
+          # The target hosts run Podman, so the image is loaded and started
+          # with it from the package, as it will be there.
+          check="$RUNNER_TEMP/check"
+          mkdir -p "$check"
+          tar -C "$check" -xzf "$RUNNER_TEMP/$PACKAGE_NAME.tgz"
+          (cd "$check/ev-charging" && sha256sum -c --quiet SHA256SUMS)
+          podman load -i "$check/ev-charging/ev-charging-station-image.tar"
+          podman run --rm "$STATION_IMAGE" --version
+          "$check/ev-charging/ev-charging-service" --version
+
+      - name: Keep the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.PACKAGE_NAME }}
+          path: ${{ runner.temp }}/${{ env.PACKAGE_NAME }}.tgz
+          retention-days: 7
+          if-no-files-found: error

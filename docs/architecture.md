@@ -228,7 +228,7 @@ stop:         stop -t 10 evc-<id>, then rm evc-<id>
   removes the containers of its stations; the network stays.
 
 The image is `docker/station.Dockerfile`: the station program alone on
-Debian 12 slim, run by a user without the rights of root
+Rocky Linux 8 minimal, run by a user without the rights of root
 ([docker/README.md](../docker/README.md)).
 
 ### Start and forget

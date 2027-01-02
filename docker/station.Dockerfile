@@ -13,21 +13,25 @@
 # out/build/linux-release/station/ev-charging-station, or from the path given
 # with --build-arg STATION_PROGRAM=<path in the repository>; .dockerignore
 # in the root keeps every other file out of the build, so another path is
-# added there too. The program links
-# the C and C++ libraries of the system, so it must be built against a C
-# library no newer than that of the base image (glibc 2.36 of Debian 12).
+# added there too. The program links the C and C++ libraries of the
+# system, so it must be built against a C library no newer than that of
+# the base image (glibc 2.28 of Rocky Linux 8); the workflow
+# .github/workflows/package.yml builds it in Rocky Linux 8 itself.
 #
 # In the image: the program, owned by root and only readable and runnable
 # by the others, and a user without the rights of root that runs it.
 
-FROM docker.io/library/debian:12-slim
+FROM docker.io/library/rockylinux:8-minimal
 
 LABEL ev-charging=1
 LABEL org.opencontainers.image.title="ev-charging-station"
 LABEL org.opencontainers.image.description="One simulated charging station of EV Charging Lab"
 
-# The user of the station: no password, no home, no shell.
-RUN useradd --system --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin station
+# The user of the station and its group: no password, no home, no shell.
+# The minimal image has no useradd, so the two lines are written to
+# /etc/passwd and /etc/group directly.
+RUN echo "station:x:10001:10001:station:/nonexistent:/sbin/nologin" >> /etc/passwd \
+ && echo "station:x:10001:" >> /etc/group
 
 # The build of the host may leave the program readable by its owner alone,
 # so the mode is set here.
